@@ -697,7 +697,7 @@ function Landing() {
                   </div>
                   <h3 className="mt-3 font-display text-lg font-bold leading-snug">{t.title}</h3>
                   <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground">
-                    {t.summary}
+                    {t.tagline}
                   </p>
                   <div className="mt-4 flex items-center justify-between text-xs font-bold">
                     <span className="inline-flex items-center gap-1.5 text-ember-foreground">
