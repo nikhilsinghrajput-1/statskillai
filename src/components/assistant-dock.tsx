@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { assistantReply, suggestedPrompts, wait } from "@/lib/mock-ai";
 
-type Msg = { id: number; role: "user" | "ai"; text: string; chips?: string[] };
+type Msg = { id: number; role: "user" | "ai"; text: string; chips?: string[] | undefined };
 
 export function AssistantDock() {
   const [open, setOpen] = useState(false);
