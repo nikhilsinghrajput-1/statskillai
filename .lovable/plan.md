@@ -22,7 +22,7 @@ Trailhead Playful, locked to the chosen palette: deep navy `#032D60`, blue `#017
 
 **Achievements (`/achievements`)** — badge wall, ranks, points history, leaderboard, streak calendar.
 
-**Admin analytics (`/admin`)** — workforce competency heatmap by department, competency distribution charts, training effectiveness, iGOT utilization, emerging skill demand forecast, at-risk/低-coverage alerts, officer table with drill-down drawer.
+**Admin analytics (`/admin`)** — workforce competency heatmap by department, competency distribution charts, training effectiveness, iGOT utilization, emerging skill demand forecast, at-risk and low-coverage alerts, officer table with drill-down drawer.
 
 **AI assistant** — floating assistant available on every screen with scripted, context-aware suggested prompts and typed responses.
 
