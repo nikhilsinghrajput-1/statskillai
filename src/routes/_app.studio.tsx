@@ -38,7 +38,7 @@ export const Route = createFileRoute("/_app/studio")({
       },
     ],
   }),
-  component: Studio;
+  component: Studio,
 });
 
 const kindIcon = { PDF: FileText, Slides: Presentation, Video: Film, Document: FileText } as const;
