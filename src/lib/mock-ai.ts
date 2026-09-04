@@ -1,6 +1,6 @@
 export const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export type AssistantReply = { text: string; chips?: string[] };
+export type AssistantReply = { text: string; chips?: string[] | undefined };
 
 const scripted: { match: RegExp; reply: AssistantReply }[] = [
   {
