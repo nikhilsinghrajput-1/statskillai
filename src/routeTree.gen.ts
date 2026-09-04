@@ -14,6 +14,7 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as AppCompetencyRouteImport } from './routes/_app.competency'
 import { Route as AppDashboardRouteImport } from './routes/_app.dashboard'
 import { Route as AppRecommendationsRouteImport } from './routes/_app.recommendations'
+import { Route as AppTrailsIndexRouteImport } from './routes/_app.trails.index'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -39,18 +40,25 @@ const AppRecommendationsRoute = AppRecommendationsRouteImport.update({
   path: '/recommendations',
   getParentRoute: () => AppRoute,
 } as any)
+const AppTrailsIndexRoute = AppTrailsIndexRouteImport.update({
+  id: '/trails/',
+  path: '/trails/',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/competency': typeof AppCompetencyRoute
   '/dashboard': typeof AppDashboardRoute
   '/recommendations': typeof AppRecommendationsRoute
+  '/trails/': typeof AppTrailsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/competency': typeof AppCompetencyRoute
   '/dashboard': typeof AppDashboardRoute
   '/recommendations': typeof AppRecommendationsRoute
+  '/trails': typeof AppTrailsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -59,12 +67,14 @@ export interface FileRoutesById {
   '/_app/competency': typeof AppCompetencyRoute
   '/_app/dashboard': typeof AppDashboardRoute
   '/_app/recommendations': typeof AppRecommendationsRoute
+  '/_app/trails/': typeof AppTrailsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/competency' | '/dashboard' | '/recommendations'
+  fullPaths:
+    '/' | '/competency' | '/dashboard' | '/recommendations' | '/trails/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/competency' | '/dashboard' | '/recommendations'
+  to: '/' | '/competency' | '/dashboard' | '/recommendations' | '/trails'
   id:
     | '__root__'
     | '/'
@@ -72,6 +82,7 @@ export interface FileRouteTypes {
     | '/_app/competency'
     | '/_app/dashboard'
     | '/_app/recommendations'
+    | '/_app/trails/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -116,6 +127,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRecommendationsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/trails/': {
+      id: '/_app/trails/'
+      path: '/trails'
+      fullPath: '/trails/'
+      preLoaderRoute: typeof AppTrailsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
@@ -123,12 +141,14 @@ interface AppRouteChildren {
   AppCompetencyRoute: typeof AppCompetencyRoute
   AppDashboardRoute: typeof AppDashboardRoute
   AppRecommendationsRoute: typeof AppRecommendationsRoute
+  AppTrailsIndexRoute: typeof AppTrailsIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppCompetencyRoute: AppCompetencyRoute,
   AppDashboardRoute: AppDashboardRoute,
   AppRecommendationsRoute: AppRecommendationsRoute,
+  AppTrailsIndexRoute: AppTrailsIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
