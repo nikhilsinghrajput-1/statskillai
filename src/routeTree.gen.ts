@@ -11,10 +11,12 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/_app'
+import { Route as AppAchievementsRouteImport } from './routes/_app.achievements'
 import { Route as AppCompetencyRouteImport } from './routes/_app.competency'
 import { Route as AppDashboardRouteImport } from './routes/_app.dashboard'
 import { Route as AppRecommendationsRouteImport } from './routes/_app.recommendations'
 import { Route as AppTrailsIndexRouteImport } from './routes/_app.trails.index'
+import { Route as AppTrailsTrailIdRouteImport } from './routes/_app.trails.$trailId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -24,6 +26,11 @@ const IndexRoute = IndexRouteImport.update({
 const AppRoute = AppRouteImport.update({
   id: '/_app',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AppAchievementsRoute = AppAchievementsRouteImport.update({
+  id: '/achievements',
+  path: '/achievements',
+  getParentRoute: () => AppRoute,
 } as any)
 const AppCompetencyRoute = AppCompetencyRouteImport.update({
   id: '/competency',
@@ -45,43 +52,69 @@ const AppTrailsIndexRoute = AppTrailsIndexRouteImport.update({
   path: '/trails/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppTrailsTrailIdRoute = AppTrailsTrailIdRouteImport.update({
+  id: '/trails/$trailId',
+  path: '/trails/$trailId',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/achievements': typeof AppAchievementsRoute
   '/competency': typeof AppCompetencyRoute
   '/dashboard': typeof AppDashboardRoute
   '/recommendations': typeof AppRecommendationsRoute
+  '/trails/$trailId': typeof AppTrailsTrailIdRoute
   '/trails/': typeof AppTrailsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/achievements': typeof AppAchievementsRoute
   '/competency': typeof AppCompetencyRoute
   '/dashboard': typeof AppDashboardRoute
   '/recommendations': typeof AppRecommendationsRoute
+  '/trails/$trailId': typeof AppTrailsTrailIdRoute
   '/trails': typeof AppTrailsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_app': typeof AppRouteWithChildren
+  '/_app/achievements': typeof AppAchievementsRoute
   '/_app/competency': typeof AppCompetencyRoute
   '/_app/dashboard': typeof AppDashboardRoute
   '/_app/recommendations': typeof AppRecommendationsRoute
+  '/_app/trails/$trailId': typeof AppTrailsTrailIdRoute
   '/_app/trails/': typeof AppTrailsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/competency' | '/dashboard' | '/recommendations' | '/trails/'
+    | '/'
+    | '/achievements'
+    | '/competency'
+    | '/dashboard'
+    | '/recommendations'
+    | '/trails/$trailId'
+    | '/trails/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/competency' | '/dashboard' | '/recommendations' | '/trails'
+  to:
+    | '/'
+    | '/achievements'
+    | '/competency'
+    | '/dashboard'
+    | '/recommendations'
+    | '/trails/$trailId'
+    | '/trails'
   id:
     | '__root__'
     | '/'
     | '/_app'
+    | '/_app/achievements'
     | '/_app/competency'
     | '/_app/dashboard'
     | '/_app/recommendations'
+    | '/_app/trails/$trailId'
     | '/_app/trails/'
   fileRoutesById: FileRoutesById
 }
@@ -105,6 +138,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_app/achievements': {
+      id: '/_app/achievements'
+      path: '/achievements'
+      fullPath: '/achievements'
+      preLoaderRoute: typeof AppAchievementsRouteImport
+      parentRoute: typeof AppRoute
     }
     '/_app/competency': {
       id: '/_app/competency'
@@ -134,20 +174,31 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppTrailsIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/trails/$trailId': {
+      id: '/_app/trails/$trailId'
+      path: '/trails/$trailId'
+      fullPath: '/trails/$trailId'
+      preLoaderRoute: typeof AppTrailsTrailIdRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
 interface AppRouteChildren {
+  AppAchievementsRoute: typeof AppAchievementsRoute
   AppCompetencyRoute: typeof AppCompetencyRoute
   AppDashboardRoute: typeof AppDashboardRoute
   AppRecommendationsRoute: typeof AppRecommendationsRoute
+  AppTrailsTrailIdRoute: typeof AppTrailsTrailIdRoute
   AppTrailsIndexRoute: typeof AppTrailsIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppAchievementsRoute: AppAchievementsRoute,
   AppCompetencyRoute: AppCompetencyRoute,
   AppDashboardRoute: AppDashboardRoute,
   AppRecommendationsRoute: AppRecommendationsRoute,
+  AppTrailsTrailIdRoute: AppTrailsTrailIdRoute,
   AppTrailsIndexRoute: AppTrailsIndexRoute,
 }
 
