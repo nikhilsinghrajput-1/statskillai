@@ -108,7 +108,7 @@ function Landing() {
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3.5 sm:px-8">
-          <Logo />
+          <Logo tone="dark" />
           <nav className="hidden items-center gap-7 text-sm font-semibold text-muted-foreground md:flex">
             <a href="#features" className="transition-colors hover:text-foreground">
               Capabilities
@@ -306,7 +306,7 @@ function Landing() {
 
       <footer className="border-t border-border py-8">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 sm:px-8">
-          <Logo />
+          <Logo tone="dark" />
           <p className="text-xs text-muted-foreground">
             UI demonstration · Ministry of Statistics & Programme Implementation capacity-building concept
           </p>
