@@ -147,7 +147,6 @@ export const generatedQuestions: Question[] = [
       "Return the latest value and require consumers to cache their own history",
       "Issue a new base URL for every revision cycle",
     ],
-    announcement: undefined as never,
     answer: 1,
     explanation:
       "Vintaging makes revisions additive rather than destructive: consumers can pin a release for reproducibility while new consumers get the latest. In-place overwrites silently break reproducibility, and minting new base URLs per cycle forces client rewrites.",
