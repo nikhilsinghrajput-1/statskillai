@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as AppAchievementsRouteImport } from './routes/_app.achievements'
+import { Route as AppAdminRouteImport } from './routes/_app.admin'
 import { Route as AppCompetencyRouteImport } from './routes/_app.competency'
 import { Route as AppDashboardRouteImport } from './routes/_app.dashboard'
 import { Route as AppRecommendationsRouteImport } from './routes/_app.recommendations'
@@ -31,6 +32,11 @@ const AppRoute = AppRouteImport.update({
 const AppAchievementsRoute = AppAchievementsRouteImport.update({
   id: '/achievements',
   path: '/achievements',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAdminRoute = AppAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => AppRoute,
 } as any)
 const AppCompetencyRoute = AppCompetencyRouteImport.update({
@@ -67,6 +73,7 @@ const AppTrailsTrailIdRoute = AppTrailsTrailIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/achievements': typeof AppAchievementsRoute
+  '/admin': typeof AppAdminRoute
   '/competency': typeof AppCompetencyRoute
   '/dashboard': typeof AppDashboardRoute
   '/recommendations': typeof AppRecommendationsRoute
@@ -77,6 +84,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/achievements': typeof AppAchievementsRoute
+  '/admin': typeof AppAdminRoute
   '/competency': typeof AppCompetencyRoute
   '/dashboard': typeof AppDashboardRoute
   '/recommendations': typeof AppRecommendationsRoute
@@ -89,6 +97,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_app': typeof AppRouteWithChildren
   '/_app/achievements': typeof AppAchievementsRoute
+  '/_app/admin': typeof AppAdminRoute
   '/_app/competency': typeof AppCompetencyRoute
   '/_app/dashboard': typeof AppDashboardRoute
   '/_app/recommendations': typeof AppRecommendationsRoute
@@ -101,6 +110,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/achievements'
+    | '/admin'
     | '/competency'
     | '/dashboard'
     | '/recommendations'
@@ -111,6 +121,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/achievements'
+    | '/admin'
     | '/competency'
     | '/dashboard'
     | '/recommendations'
@@ -122,6 +133,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_app'
     | '/_app/achievements'
+    | '/_app/admin'
     | '/_app/competency'
     | '/_app/dashboard'
     | '/_app/recommendations'
@@ -156,6 +168,13 @@ declare module '@tanstack/react-router' {
       path: '/achievements'
       fullPath: '/achievements'
       preLoaderRoute: typeof AppAchievementsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/admin': {
+      id: '/_app/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AppAdminRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/competency': {
@@ -205,6 +224,7 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteChildren {
   AppAchievementsRoute: typeof AppAchievementsRoute
+  AppAdminRoute: typeof AppAdminRoute
   AppCompetencyRoute: typeof AppCompetencyRoute
   AppDashboardRoute: typeof AppDashboardRoute
   AppRecommendationsRoute: typeof AppRecommendationsRoute
@@ -215,6 +235,7 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppAchievementsRoute: AppAchievementsRoute,
+  AppAdminRoute: AppAdminRoute,
   AppCompetencyRoute: AppCompetencyRoute,
   AppDashboardRoute: AppDashboardRoute,
   AppRecommendationsRoute: AppRecommendationsRoute,
