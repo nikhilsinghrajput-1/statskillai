@@ -96,8 +96,9 @@ export const gapSeverity = (s: Skill) => {
   return { label: "Met", tone: "met" as const, gap: 0 };
 };
 
-export const domainScore = (domain: DomainKey) => {
+export const domainScoreOf = (skills: Skill[], domain: DomainKey) => {
   const list = skills.filter((s) => s.domain === domain);
+  if (!list.length) return { current: 0, required: 0 };
   const cur = list.reduce((a, s) => a + s.current, 0) / list.length;
   const req = list.reduce((a, s) => a + s.required, 0) / list.length;
   return {
@@ -106,16 +107,19 @@ export const domainScore = (domain: DomainKey) => {
   };
 };
 
-export const radarData = (Object.keys(domains) as DomainKey[]).map((k) => ({
-  domain: domains[k].short,
-  Current: domainScore(k).current,
-  Required: domainScore(k).required,
-}));
+export const radarDataOf = (skills: Skill[]) =>
+  (Object.keys(domains) as DomainKey[]).map((k) => ({
+    domain: domains[k].short,
+    Current: domainScoreOf(skills, k).current,
+    Required: domainScoreOf(skills, k).required,
+  }));
 
-export const prioritisedGaps = skills
-  .map((s) => ({ skill: s, ...gapSeverity(s) }))
-  .filter((g) => g.gap > 0)
-  .sort((a, b) => b.gap - a.gap);
+export const prioritisedGapsOf = (skills: Skill[]) =>
+  skills
+    .map((s) => ({ skill: s, ...gapSeverity(s) }))
+    .filter((g) => g.gap > 0)
+    .sort((a, b) => b.gap - a.gap);
+
 
 export const gapReasoning: Record<string, string> = {
   aiml: "Your division is piloting ML-based edit-and-imputation for PLFS. The role profile revised in 2025 requires Practitioner+ in AI/ML for anyone signing off estimation methodology.",
