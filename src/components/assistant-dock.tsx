@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { suggestedPrompts } from "@/lib/mock-ai";
 import { askKarma } from "@/lib/ai.functions";
 import { gapsSummary } from "@/lib/ai-context";
+import { useCompetency } from "@/lib/competency";
 import { useProfile } from "@/lib/learner";
 
 type Msg = { id: number; role: "user" | "ai"; text: string; chips?: string[] | undefined };
@@ -51,7 +52,7 @@ export function AssistantDock() {
     setMsgs((m) => [...m, { id: Date.now(), role: "user", text }]);
     setBusy(true);
     try {
-      const res = await ask({ data: { message: text, history, gaps: gapsSummary() } });
+      const res = await ask({ data: { message: text, history, gaps: gapsSummary(comp.skills) } });
       setMsgs((m) => [...m, { id: Date.now() + 1, role: "ai", text: res.text }]);
     } catch (err) {
       setMsgs((m) => [
