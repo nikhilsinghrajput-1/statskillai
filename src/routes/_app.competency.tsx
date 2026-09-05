@@ -1,6 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { BadgeCheck, Briefcase, GraduationCap, Languages, MapPin, Sparkles } from "lucide-react";
+import { BadgeCheck, Briefcase, GraduationCap, Languages, Loader2, MapPin, RefreshCw, Sparkles } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { AiChip, SectionHeading } from "@/components/brand";
+import { generateGapNarrative } from "@/lib/ai.functions";
+import { domainsSummary, gapsSummary } from "@/lib/ai-context";
+import { useAuth } from "@/lib/auth";
 import { CompetencyRadar, SkillRow } from "@/components/competency";
 import { ProgressBar } from "@/components/stat-card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
