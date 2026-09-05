@@ -18,6 +18,9 @@ import { prioritisedGaps, radarData, domains, domainScore } from "@/data/compete
 import { courses } from "@/data/courses";
 import { trails } from "@/data/trails";
 import { Button } from "@/components/ui/button";
+import { badges } from "@/data/trails";
+import { useEarnedBadges, useProfile, useUnitProgress } from "@/lib/learner";
+import { useAuth } from "@/lib/auth";
 
 export const Route = createFileRoute("/_app/dashboard")({
   head: () => ({
@@ -39,6 +42,22 @@ export const Route = createFileRoute("/_app/dashboard")({
 });
 
 function Dashboard() {
+  const { user } = useAuth();
+  const { data: profile } = useProfile();
+  const { data: earned = [] } = useEarnedBadges();
+  const { data: units = [] } = useUnitProgress();
+  const name = profile?.full_name?.trim() || user?.email?.split("@")[0] || "Official";
+  const firstName = name.split(" ")[0];
+  const designation = profile?.designation?.trim() || officer.designation;
+  const department = profile?.department?.trim() || officer.department;
+  const points = profile?.points ?? 0;
+  const streak = profile?.streak_days ?? 0;
+  const hours = Math.round(Number(profile?.learning_hours ?? 0) * 10) / 10;
+  const badgeCount = earned.length;
+  const nextRankAt = 22000;
+  const rankPct = Math.min(Math.round((points / nextRankAt) * 100), 100);
+  const toNext = Math.max(nextRankAt - points, 0);
+  const unitsDone = units.length;
   const inProgress = courses.find((c) => c.status === "In progress")!;
   const topGaps = prioritisedGaps.slice(0, 4);
   const recommended = courses.filter((c) => c.status === "Recommended").slice(0, 3);
@@ -51,14 +70,15 @@ function Dashboard() {
           <div className="flex flex-wrap items-start justify-between gap-6">
             <div className="max-w-xl">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-navy-foreground/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider">
-                <Flame className="size-3.5 text-ember" /> {officer.streakDays}-day learning streak
+                <Flame className="size-3.5 text-ember" /> {streak}-day learning streak
               </span>
               <h1 className="mt-4 text-3xl font-bold sm:text-[34px]">
-                Welcome back, {officer.name.split(" ")[0]}
+                Welcome back, {firstName}
               </h1>
               <p className="mt-2 text-sm leading-relaxed text-navy-foreground/75">
-                {officer.designation} · {officer.department}. Your competency profile was re-scored
-                after this morning's iGOT Karmayogi sync — three recommendations changed.
+                {designation} · {department}. You have completed {unitsDone} unit
+                {unitsDone === 1 ? "" : "s"} so far — your competency profile updates as you finish
+                each checkpoint.
               </p>
               <div className="mt-5 flex flex-wrap gap-2.5">
                 <Button asChild size="lg" className="rounded-xl">
@@ -80,17 +100,18 @@ function Dashboard() {
             </div>
 
             <div className="flex items-center gap-6 rounded-2xl bg-navy-foreground/10 p-5">
-              <ProgressRing value={84} label="to next rank" />
+              <ProgressRing value={rankPct} label="to next rank" />
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-wider text-navy-foreground/60">
                   Current rank
                 </p>
                 <p className="font-display text-xl font-bold">{officer.rank}</p>
                 <p className="mt-1 text-sm text-navy-foreground/75">
-                  {officer.points.toLocaleString("en-IN")} points · {officer.badges} badges
+                  {points.toLocaleString("en-IN")} points · {badgeCount} badge
+                  {badgeCount === 1 ? "" : "s"}
                 </p>
                 <p className="mt-2 text-xs text-ember">
-                  {officer.pointsToNextRank.toLocaleString("en-IN")} pts → {officer.nextRank}
+                  {toNext.toLocaleString("en-IN")} pts → {officer.nextRank}
                 </p>
               </div>
             </div>
@@ -109,8 +130,8 @@ function Dashboard() {
         />
         <StatCard
           label="Learning hours"
-          value={officer.learningHours}
-          delta="+12 h"
+          value={hours}
+          delta={`${unitsDone} units done`}
           hint="this quarter"
           tone="mint"
           icon={<Clock className="size-4" />}
@@ -125,8 +146,8 @@ function Dashboard() {
         />
         <StatCard
           label="Badges earned"
-          value={officer.badges}
-          delta="4 in progress"
+          value={badgeCount}
+          delta={`${badges.length - badgeCount} to unlock`}
           tone="grape"
           icon={<Trophy className="size-4" />}
         />

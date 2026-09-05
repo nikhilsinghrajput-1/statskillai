@@ -12,6 +12,7 @@ import { Award, Crown, Flame, Lock, Trophy } from "lucide-react";
 import { SectionHeading } from "@/components/brand";
 import { ProgressBar, StatCard } from "@/components/stat-card";
 import { badges, leaderboard, pointsHistory } from "@/data/trails";
+import { useEarnedBadges, useProfile, useQuizAttempts } from "@/lib/learner";
 import { officer } from "@/data/profile";
 import { cn } from "@/lib/utils";
 
@@ -42,7 +43,15 @@ const tone = {
 } as const;
 
 function Achievements() {
-  const earned = badges.filter((b) => b.earned);
+  const { data: profile } = useProfile();
+  const { data: earnedRows = [] } = useEarnedBadges();
+  const { data: attempts = [] } = useQuizAttempts();
+  const earnedIds = new Set(earnedRows.map((b) => b.badge_id));
+  const earned = badges.filter((b) => earnedIds.has(b.name));
+  const points = profile?.points ?? 0;
+  const streak = profile?.streak_days ?? 0;
+  const nextRankAt = 22000;
+  const toNext = Math.max(nextRankAt - points, 0);
   return (
     <div className="mx-auto max-w-7xl space-y-8">
       <SectionHeading
@@ -52,10 +61,10 @@ function Achievements() {
       />
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Total points" value={officer.points.toLocaleString("en-IN")} delta="+3,100" hint="this month" icon={<Trophy className="size-4" />} />
+        <StatCard label="Total points" value={points.toLocaleString("en-IN")} delta={`${attempts.length} assessments`} hint="on your record" icon={<Trophy className="size-4" />} />
         <StatCard label="Current rank" value={officer.rank} delta={`#3 in division`} tone="ember" icon={<Crown className="size-4" />} />
         <StatCard label="Badges earned" value={`${earned.length} / ${badges.length}`} tone="mint" icon={<Award className="size-4" />} />
-        <StatCard label="Learning streak" value={`${officer.streakDays} days`} delta="best: 31" tone="grape" icon={<Flame className="size-4" />} />
+        <StatCard label="Learning streak" value={`${streak} days`} tone="grape" icon={<Flame className="size-4" />} />
       </section>
 
       <section className="rounded-3xl border border-border bg-card p-6 shadow-card">
@@ -168,7 +177,7 @@ function Achievements() {
           <div className="mt-5 rounded-2xl bg-hero p-5 text-navy-foreground">
             <p className="text-sm font-bold">Next rank: {officer.nextRank}</p>
             <p className="mt-1 text-xs text-navy-foreground/75">
-              {officer.pointsToNextRank.toLocaleString("en-IN")} points to go — the ML Foundations
+              {toNext.toLocaleString("en-IN")} points to go — the ML Foundations
               module alone is worth 900.
             </p>
             <ProgressBar value={84} className="mt-3" tone="ember" />

@@ -1,4 +1,11 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import {
+  useAwardBadge,
+  useCompleteUnit,
+  useEarnedBadges,
+  useRecordAttempt,
+  useUnitProgress,
+} from "@/lib/learner";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import {
   ArrowLeft,
@@ -51,6 +58,15 @@ const unitIcon = {
 
 function TrailDetail() {
   const { trail } = Route.useLoaderData();
+  const { data: progress = [] } = useUnitProgress();
+  const { data: earned = [] } = useEarnedBadges();
+  const completeUnit = useCompleteUnit();
+  const awardBadge = useAwardBadge();
+  const recordAttempt = useRecordAttempt();
+  const doneIds = useMemo(() => new Set(progress.map((p) => p.unit_id)), [progress]);
+  const allUnits = trail.modules.flatMap((m) => m.units);
+  const statusOf = (u: (typeof allUnits)[number]) =>
+    doneIds.has(u.id) ? "completed" : u.status === "locked" ? "locked" : u.status;
   const firstOpen =
     trail.modules.flatMap((m) => m.units).find((u) => u.status === "current") ??
     trail.modules[0]!.units[0]!;
@@ -60,9 +76,22 @@ function TrailDetail() {
   const active =
     trail.modules.flatMap((m) => m.units).find((u) => u.id === activeId) ?? firstOpen;
   const totalUnits = trail.modules.reduce((a, m) => a + m.units.length, 0);
-  const doneUnits = trail.modules
-    .flatMap((m) => m.units)
-    .filter((u) => u.status === "completed").length;
+  const doneUnits = allUnits.filter((u) => statusOf(u) === "completed").length;
+  const trailPct = Math.round((doneUnits / Math.max(totalUnits, 1)) * 100);
+  const badgeEarned = earned.some((b) => b.badge_id === trail.badge);
+  const moduleIdOf = (unitId: string) =>
+    trail.modules.find((m) => m.units.some((u) => u.id === unitId))?.id ?? trail.modules[0]!.id;
+
+  const markComplete = async () => {
+    await completeUnit.mutateAsync({
+      trailId: trail.id,
+      moduleId: moduleIdOf(active.id),
+      unitId: active.id,
+      points: active.points,
+      minutes: active.minutes,
+    });
+    if (doneUnits + 1 >= totalUnits && !badgeEarned) awardBadge.mutate(trail.badge);
+  };
 
   return (
     <div className="mx-auto max-w-7xl space-y-8">
@@ -102,6 +131,7 @@ function TrailDetail() {
             <p className="font-display text-base font-bold">{trail.badge}</p>
             <p className="mt-2 text-xs text-navy-foreground/70">
               {doneUnits}/{totalUnits} units complete
+              {badgeEarned ? " · badge earned" : ""}
             </p>
           </div>
         </div>
@@ -111,7 +141,7 @@ function TrailDetail() {
         {/* Trail map */}
         <aside className="rounded-3xl border border-border bg-card p-5 shadow-card">
           <SectionHeading eyebrow="Trail map" title="Modules" />
-          <ProgressBar value={trail.progress} className="mt-4" showLabel />
+          <ProgressBar value={trailPct} className="mt-4" showLabel />
 
           <div className="mt-5 space-y-6">
             {trail.modules.map((m, mi) => (
@@ -127,12 +157,13 @@ function TrailDetail() {
                 <div className="mt-3 space-y-1.5">
                   {m.units.map((u) => {
                     const Icon = unitIcon[u.kind];
+                    const uStatus = statusOf(u);
                     const isActive = u.id === active.id;
                     return (
                       <button
                         key={u.id}
                         onClick={() => {
-                          if (u.status === "locked") return;
+                          if (uStatus === "locked") return;
                           setActiveId(u.id);
                           setQuizOpen(false);
                         }}
@@ -140,7 +171,7 @@ function TrailDetail() {
                           "flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left transition-colors",
                           isActive
                             ? "bg-primary/10 ring-1 ring-inset ring-primary/30"
-                            : u.status === "locked"
+                            : uStatus === "locked"
                               ? "cursor-not-allowed opacity-55"
                               : "hover:bg-secondary",
                         )}
@@ -148,16 +179,16 @@ function TrailDetail() {
                         <span
                           className={cn(
                             "grid size-7 shrink-0 place-items-center rounded-lg",
-                            u.status === "completed"
+                            uStatus === "completed"
                               ? "bg-mint/20 text-mint-foreground"
-                              : u.status === "locked"
+                              : uStatus === "locked"
                                 ? "bg-secondary text-muted-foreground"
                                 : "bg-primary/12 text-primary",
                           )}
                         >
-                          {u.status === "completed" ? (
+                          {uStatus === "completed" ? (
                             <Check className="size-3.5" />
-                          ) : u.status === "locked" ? (
+                          ) : uStatus === "locked" ? (
                             <Lock className="size-3.5" />
                           ) : (
                             <Icon className="size-3.5" />
@@ -185,9 +216,23 @@ function TrailDetail() {
               questions={generatedQuestions.slice(0, 4)}
               title={`Checkpoint · ${trail.title}`}
               onExit={() => setQuizOpen(false)}
+              onComplete={({ correct, total }) =>
+                recordAttempt.mutate({
+                  source: "trail",
+                  label: `Checkpoint · ${trail.title}`,
+                  score: correct,
+                  total,
+                })
+              }
             />
           ) : (
-            <UnitReader unit={active} onStartQuiz={() => setQuizOpen(true)} />
+            <UnitReader
+              unit={active}
+              completed={doneIds.has(active.id)}
+              saving={completeUnit.isPending}
+              onComplete={markComplete}
+              onStartQuiz={() => setQuizOpen(true)}
+            />
           )}
         </div>
       </div>
@@ -195,7 +240,19 @@ function TrailDetail() {
   );
 }
 
-function UnitReader({ unit, onStartQuiz }: { unit: Unit; onStartQuiz: () => void }) {
+function UnitReader({
+  unit,
+  completed,
+  saving,
+  onComplete,
+  onStartQuiz,
+}: {
+  unit: Unit;
+  completed: boolean;
+  saving: boolean;
+  onComplete: () => void;
+  onStartQuiz: () => void;
+}) {
   const Icon = unitIcon[unit.kind];
   return (
     <article className="rounded-3xl border border-border bg-card p-6 shadow-card sm:p-8">
@@ -248,8 +305,13 @@ function UnitReader({ unit, onStartQuiz }: { unit: Unit; onStartQuiz: () => void
       </div>
 
       <div className="mt-6 flex flex-wrap gap-2">
-        <Button className="rounded-xl">
-          <Check className="size-4" /> Mark unit complete
+        <Button
+          className="rounded-xl"
+          variant={completed ? "secondary" : "default"}
+          disabled={completed || saving}
+          onClick={onComplete}
+        >
+          <Check className="size-4" /> {completed ? "Unit completed" : "Mark unit complete"}
         </Button>
         <Button variant="ghost" className="rounded-xl">
           Ask Karma about this unit

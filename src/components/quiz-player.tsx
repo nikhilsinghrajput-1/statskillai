@@ -9,10 +9,12 @@ export function QuizPlayer({
   questions,
   title = "Quiz",
   onExit,
+  onComplete,
 }: {
   questions: Question[];
   title?: string;
   onExit?: () => void;
+  onComplete?: (result: { correct: number; total: number }) => void;
 }) {
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
@@ -32,6 +34,7 @@ export function QuizPlayer({
   const next = () => {
     if (index + 1 >= questions.length) {
       setDone(true);
+      onComplete?.({ correct: answers.filter(Boolean).length, total: questions.length });
       return;
     }
     setIndex((i) => i + 1);
