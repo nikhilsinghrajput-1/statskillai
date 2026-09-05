@@ -42,7 +42,7 @@ Catalogue sync, nomination push, completion write-back behind a service layer th
 Notifications and reminders, streak logic on real activity, Hindi/regional language toggle, accessibility pass, published launch.
 
 ## Progress
-- [ ] Phase 1
+- [x] Phase 1 — accounts, profiles, and saved progress (done)
 - [ ] Phase 2
 - [ ] Phase 3
 - [ ] Phase 4
