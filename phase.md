@@ -43,7 +43,7 @@ Notifications and reminders, streak logic on real activity, Hindi/regional langu
 
 ## Progress
 - [x] Phase 1 — accounts, profiles, and saved progress (done)
-- [ ] Phase 2
+- [x] Phase 2 — real AI answers and gap narrative (done)
 - [ ] Phase 3
 - [ ] Phase 4
 - [ ] Phase 5
