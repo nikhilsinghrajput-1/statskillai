@@ -16,7 +16,10 @@ export type Profile = {
   points: number;
   streak_days: number;
   learning_hours: number;
+  assignment: string;
+  igot_id: string;
 };
+
 
 export const initials = (name: string) =>
   name
