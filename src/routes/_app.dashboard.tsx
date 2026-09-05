@@ -169,25 +169,33 @@ function Dashboard() {
         <div className="rounded-3xl border border-border bg-card p-6 shadow-card">
           <SectionHeading eyebrow="Pick up where you left off" title="Continue learning" />
           <div className="mt-5 space-y-4">
-            <div className="card-hover rounded-2xl border border-border bg-surface-2 p-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-primary">
-                    {inProgress.provider}
-                  </p>
-                  <p className="mt-1 font-display text-lg font-bold">{inProgress.title}</p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {inProgress.publisher} · {inProgress.hours} h · {inProgress.points} pts
-                  </p>
+            {inProgress ? (
+              <div className="card-hover rounded-2xl border border-border bg-surface-2 p-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-primary">
+                      {inProgress.provider}
+                    </p>
+                    <p className="mt-1 font-display text-lg font-bold">{inProgress.title}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {inProgress.publisher} · {inProgress.hours} h · {inProgress.points} pts
+                    </p>
+                  </div>
+                  <Button asChild className="rounded-xl">
+                    <Link to="/trails/$trailId" params={{ trailId: resumeTrail.id }}>
+                      Continue
+                    </Link>
+                  </Button>
                 </div>
-                <Button asChild className="rounded-xl">
-                  <Link to="/trails/$trailId" params={{ trailId: trails[0]!.id }}>
-                    Continue
-                  </Link>
-                </Button>
+                <ProgressBar value={trailProgress.percentOf(resumeTrail.id)} className="mt-4" showLabel />
               </div>
-              <ProgressBar value={inProgress.progress} className="mt-4" showLabel />
-            </div>
+            ) : (
+              <div className="rounded-2xl border border-dashed border-border p-5 text-sm text-muted-foreground">
+                You have not enrolled in anything yet. Open your learning path to enrol in the programmes
+                that close your biggest gaps.
+              </div>
+            )}
+
 
             {trails.slice(0, 2).map((t) => (
               <Link
