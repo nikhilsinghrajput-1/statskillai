@@ -1,5 +1,5 @@
 import { createFileRoute, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Loader2 } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { useAuth } from "@/lib/auth";
@@ -12,12 +12,13 @@ function AppLayout() {
   const { session, loading } = useAuth();
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const initialPath = useRef(pathname);
 
   useEffect(() => {
     if (!loading && !session) {
-      navigate({ to: "/auth", search: { next: pathname }, replace: true });
+      navigate({ to: "/auth", search: { next: initialPath.current }, replace: true });
     }
-  }, [loading, session, navigate, pathname]);
+  }, [loading, session, navigate]);
 
   if (loading || !session) {
     return (
