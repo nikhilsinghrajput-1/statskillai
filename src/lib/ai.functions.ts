@@ -3,11 +3,11 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
-const MODEL = "google/gemini-2.5-flash";
+const MODEL = "openai/gpt-5.6-sol";
 
 type ChatMessage = { role: "system" | "user" | "assistant"; content: string };
 
-async function callGateway(messages: ChatMessage[], temperature = 0.4) {
+async function callGateway(messages: ChatMessage[]) {
   const key = process.env["LOVABLE_API_KEY"];
   if (!key) throw new Error("AI is not configured");
 
@@ -15,9 +15,11 @@ async function callGateway(messages: ChatMessage[], temperature = 0.4) {
     method: "POST",
     headers: {
       authorization: `Bearer ${key}`,
+      "Lovable-API-Key": key,
+      "X-Lovable-AIG-SDK": "raw-fetch",
       "content-type": "application/json",
     },
-    body: JSON.stringify({ model: MODEL, messages, temperature }),
+    body: JSON.stringify({ model: MODEL, messages, reasoning_effort: "none" }),
   });
 
   if (!res.ok) {
@@ -116,8 +118,7 @@ export const generateGapNarrative = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const profile = await learnerContext(context as never);
-    const raw = await callGateway(
-      [
+    const raw = await callGateway([
         { role: "system", content: SYSTEM },
         {
           role: "system",
@@ -128,9 +129,7 @@ export const generateGapNarrative = createServerFn({ method: "POST" })
           content:
             "Write a competency gap analysis for this officer as exactly 4 findings. One finding per line, no numbering, no bullet characters, no markdown. Each line is 1-2 sentences. Cover in order: (1) strengths that exceed the role requirement, (2) the sharpest technical gaps and why they matter for official statistics work, (3) behavioural/managerial gaps, (4) a recommended sequencing of iGOT Karmayogi and NSSTA TPAC learning.",
         },
-      ],
-      0.5,
-    );
+    ]);
 
     const points = raw
       .split("\n")
