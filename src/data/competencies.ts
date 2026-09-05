@@ -36,17 +36,18 @@ export const domains: Record<
   },
 };
 
-export type Skill = {
+export type SkillDef = {
   id: string;
   name: string;
   domain: DomainKey;
-  current: Level;
   required: Level;
-  trend: number;
-  evidence: string;
 };
 
-export const skills: Skill[] = [
+/** A framework skill combined with the level saved for the signed-in learner. */
+export type Skill = SkillDef & { current: Level };
+
+export const frameworkSkills: SkillDef[] = [
+
   // Statistical
   { id: "survey-design", name: "Survey Design & Questionnaire Development", domain: "statistical", required: 4 },
   { id: "sampling", name: "Sampling & Estimation", domain: "statistical", required: 4 },
