@@ -9,7 +9,7 @@ import { useAuth } from "@/lib/auth";
 import { CompetencyRadar, SkillRow } from "@/components/competency";
 import { ProgressBar } from "@/components/stat-card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { aiGapNarrative, officer } from "@/data/profile";
+import { officer } from "@/data/profile";
 import { domains, domainScore, radarData, skills, type DomainKey } from "@/data/competencies";
 
 export const Route = createFileRoute("/_app/competency")({
