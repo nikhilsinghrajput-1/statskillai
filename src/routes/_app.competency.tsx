@@ -1,10 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { BadgeCheck, Briefcase, GraduationCap, Languages, MapPin, Sparkles } from "lucide-react";
+import { BadgeCheck, Briefcase, GraduationCap, Languages, Loader2, MapPin, RefreshCw, Sparkles } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { AiChip, SectionHeading } from "@/components/brand";
+import { generateGapNarrative } from "@/lib/ai.functions";
+import { domainsSummary, gapsSummary } from "@/lib/ai-context";
+import { useAuth } from "@/lib/auth";
 import { CompetencyRadar, SkillRow } from "@/components/competency";
 import { ProgressBar } from "@/components/stat-card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { aiGapNarrative, officer } from "@/data/profile";
+import { officer } from "@/data/profile";
 import { domains, domainScore, radarData, skills, type DomainKey } from "@/data/competencies";
 
 export const Route = createFileRoute("/_app/competency")({
@@ -85,20 +90,7 @@ function CompetencyPage() {
             <CompetencyRadar data={radarData} />
           </div>
 
-          <div className="rounded-3xl border border-grape/25 bg-grape/[0.04] p-6">
-            <div className="flex items-center justify-between gap-3">
-              <h3 className="text-base font-bold">What the AI concluded</h3>
-              <AiChip />
-            </div>
-            <ul className="mt-3 space-y-2.5">
-              {aiGapNarrative.map((n) => (
-                <li key={n} className="flex gap-2.5 text-sm leading-relaxed text-foreground/85">
-                  <Sparkles className="mt-0.5 size-4 shrink-0 text-grape" />
-                  {n}
-                </li>
-              ))}
-            </ul>
-          </div>
+          <GapNarrative />
         </div>
       </section>
 
@@ -144,6 +136,58 @@ function CompetencyPage() {
           ))}
         </Tabs>
       </section>
+    </div>
+  );
+}
+
+function GapNarrative() {
+  const { user } = useAuth();
+  const run = useServerFn(generateGapNarrative);
+  const { data, isFetching, isError, error, refetch } = useQuery({
+    queryKey: ["gap-narrative", user?.id],
+    enabled: !!user,
+    staleTime: 30 * 60 * 1000,
+    queryFn: () => run({ data: { gaps: gapsSummary(), domains: domainsSummary() } }),
+  });
+
+  const points = data?.points ?? [];
+
+  return (
+    <div className="rounded-3xl border border-grape/25 bg-grape/[0.04] p-6">
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="text-base font-bold">What the AI concluded</h3>
+        <div className="flex items-center gap-2">
+          <AiChip />
+          <button
+            onClick={() => refetch()}
+            disabled={isFetching}
+            className="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-grape/10 hover:text-grape disabled:opacity-50"
+            aria-label="Regenerate analysis"
+          >
+            <RefreshCw className={isFetching ? "size-4 animate-spin" : "size-4"} />
+          </button>
+        </div>
+      </div>
+
+      {isFetching && !points.length ? (
+        <p className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
+          <Loader2 className="size-4 animate-spin" />
+          Karma is reading your profile and progress…
+        </p>
+      ) : isError ? (
+        <p className="mt-4 text-sm text-muted-foreground">
+          {error instanceof Error ? error.message : "Could not generate the analysis just now."}
+        </p>
+      ) : (
+        <ul className="mt-3 space-y-2.5">
+          {points.map((n) => (
+            <li key={n} className="flex gap-2.5 text-sm leading-relaxed text-foreground/85">
+              <Sparkles className="mt-0.5 size-4 shrink-0 text-grape" />
+              {n}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

@@ -1,9 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Bot, Send, Sparkles, X } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import { assistantReply, suggestedPrompts, wait } from "@/lib/mock-ai";
+import { suggestedPrompts } from "@/lib/mock-ai";
+import { askKarma } from "@/lib/ai.functions";
+import { gapsSummary } from "@/lib/ai-context";
+import { useProfile } from "@/lib/learner";
 
 type Msg = { id: number; role: "user" | "ai"; text: string; chips?: string[] | undefined };
 
@@ -11,15 +15,27 @@ export function AssistantDock() {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [input, setInput] = useState("");
+  const { data: profile } = useProfile();
+  const ask = useServerFn(askKarma);
+  const firstName = (profile?.full_name || "").trim().split(" ")[0];
   const [msgs, setMsgs] = useState<Msg[]>([
     {
       id: 0,
       role: "ai",
-      text: "Namaste Ananya. I'm Karma, your learning assistant. I can read your competency profile, suggest iGOT Karmayogi and NSSTA TPAC programmes, and build quizzes from your material.",
+      text: "I'm Karma, your learning assistant. I can read your competency profile, suggest iGOT Karmayogi and NSSTA TPAC programmes, and build quizzes from your material.",
       chips: suggestedPrompts.slice(0, 3),
     },
   ]);
   const endRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!firstName) return;
+    setMsgs((m) =>
+      m.length === 1 && m[0]?.id === 0
+        ? [{ ...m[0], text: `Namaste ${firstName}. ${m[0].text}` }]
+        : m,
+    );
+  }, [firstName]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -28,12 +44,27 @@ export function AssistantDock() {
   const send = async (text: string) => {
     if (!text.trim() || busy) return;
     setInput("");
+    const history = msgs
+      .filter((m) => m.id !== 0)
+      .slice(-8)
+      .map((m) => ({ role: m.role === "ai" ? ("assistant" as const) : ("user" as const), content: m.text }));
     setMsgs((m) => [...m, { id: Date.now(), role: "user", text }]);
     setBusy(true);
-    await wait(900);
-    const reply = assistantReply(text);
-    setMsgs((m) => [...m, { id: Date.now() + 1, role: "ai", text: reply.text, chips: reply.chips }]);
-    setBusy(false);
+    try {
+      const res = await ask({ data: { message: text, history, gaps: gapsSummary() } });
+      setMsgs((m) => [...m, { id: Date.now() + 1, role: "ai", text: res.text }]);
+    } catch (err) {
+      setMsgs((m) => [
+        ...m,
+        {
+          id: Date.now() + 1,
+          role: "ai",
+          text: err instanceof Error ? err.message : "Something went wrong reaching Karma. Please try again.",
+        },
+      ]);
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
