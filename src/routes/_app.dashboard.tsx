@@ -13,8 +13,9 @@ import {
 import { SectionHeading, AiChip } from "@/components/brand";
 import { ProgressBar, ProgressRing, StatCard } from "@/components/stat-card";
 import { CompetencyRadar, GapChip } from "@/components/competency";
-import { officer } from "@/data/profile";
-import { prioritisedGaps, radarData, domains, domainScore } from "@/data/competencies";
+import { domains } from "@/data/competencies";
+import { useCompetency } from "@/lib/competency";
+import { rankFor } from "@/lib/ranks";
 import { courses } from "@/data/courses";
 import { trails } from "@/data/trails";
 import { Button } from "@/components/ui/button";
@@ -48,18 +49,19 @@ function Dashboard() {
   const { data: units = [] } = useUnitProgress();
   const name = profile?.full_name?.trim() || user?.email?.split("@")[0] || "Official";
   const firstName = name.split(" ")[0];
-  const designation = profile?.designation?.trim() || officer.designation;
-  const department = profile?.department?.trim() || officer.department;
+  const comp = useCompetency();
+  const designation = profile?.designation?.trim() || "Designation not added";
+  const department = profile?.department?.trim() || "Department not added";
   const points = profile?.points ?? 0;
   const streak = profile?.streak_days ?? 0;
   const hours = Math.round(Number(profile?.learning_hours ?? 0) * 10) / 10;
   const badgeCount = earned.length;
-  const nextRankAt = 22000;
-  const rankPct = Math.min(Math.round((points / nextRankAt) * 100), 100);
-  const toNext = Math.max(nextRankAt - points, 0);
+  const rank = rankFor(points);
+  const rankPct = rank.pct;
+  const toNext = rank.toNext;
   const unitsDone = units.length;
   const inProgress = courses.find((c) => c.status === "In progress")!;
-  const topGaps = prioritisedGaps.slice(0, 4);
+  const topGaps = comp.gaps.slice(0, 4);
   const recommended = courses.filter((c) => c.status === "Recommended").slice(0, 3);
 
   return (
@@ -105,13 +107,13 @@ function Dashboard() {
                 <p className="text-[11px] font-bold uppercase tracking-wider text-navy-foreground/60">
                   Current rank
                 </p>
-                <p className="font-display text-xl font-bold">{officer.rank}</p>
+                <p className="font-display text-xl font-bold">{rank.rank}</p>
                 <p className="mt-1 text-sm text-navy-foreground/75">
                   {points.toLocaleString("en-IN")} points · {badgeCount} badge
                   {badgeCount === 1 ? "" : "s"}
                 </p>
                 <p className="mt-2 text-xs text-ember">
-                  {toNext.toLocaleString("en-IN")} pts → {officer.nextRank}
+                  {rank.next ? `${toNext.toLocaleString("en-IN")} pts → ${rank.next}` : "Top rank reached"}
                 </p>
               </div>
             </div>
@@ -123,9 +125,9 @@ function Dashboard() {
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Competency index"
-          value="71"
-          delta="+6 pts"
-          hint="last 90 days"
+          value={comp.hasAssessment ? comp.index : "—"}
+          delta={`${comp.assessed}/${comp.total} skills recorded`}
+          hint="vs role requirement"
           icon={<Target className="size-4" />}
         />
         <StatCard
@@ -138,8 +140,8 @@ function Dashboard() {
         />
         <StatCard
           label="Open skill gaps"
-          value={prioritisedGaps.length}
-          delta="3 critical"
+          value={comp.gaps.length}
+          delta={`${comp.criticalCount} critical`}
           hint="across 4 domains"
           tone="ember"
           icon={<BookOpenCheck className="size-4" />}
@@ -203,12 +205,12 @@ function Dashboard() {
 
         <div className="rounded-3xl border border-border bg-card p-6 shadow-card">
           <SectionHeading eyebrow="Competency map" title="Current vs required" />
-          <CompetencyRadar data={radarData} />
+          <CompetencyRadar data={comp.radar} />
           <div className="mt-2 grid grid-cols-2 gap-3">
-            {Object.values(domains).map((d) => {
-              const s = domainScore(d.key);
+            {comp.scores.map((s) => {
+              const d = domains[s.key];
               return (
-                <div key={d.key} className="rounded-xl bg-surface-2 px-3 py-2.5">
+                <div key={s.key} className="rounded-xl bg-surface-2 px-3 py-2.5">
                   <p className="text-xs font-bold">{d.short}</p>
                   <p className="mt-0.5 text-[11px] text-muted-foreground">
                     {s.current} / {s.required} required
