@@ -1,11 +1,14 @@
-import { domains, domainScore, levelName, prioritisedGaps, type DomainKey } from "@/data/competencies";
+import { domains, domainScore, prioritisedGaps, type DomainKey } from "@/data/competencies";
+import { levelLabels } from "@/data/profile";
+
+const label = (l: number) => levelLabels[l] ?? String(l);
 
 export const gapsSummary = () =>
   prioritisedGaps
     .slice(0, 12)
     .map(
       (g) =>
-        `${g.skill.name} (${domains[g.skill.domain].short}): current ${levelName(g.skill.current)}, required ${levelName(g.skill.required)} — ${g.label}`,
+        `${g.skill.name} (${domains[g.skill.domain].short}): current ${label(g.skill.current)}, required ${label(g.skill.required)} — ${g.label}`,
     )
     .join("\n");
 
