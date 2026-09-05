@@ -212,7 +212,7 @@ function Dashboard() {
                   <span className="mt-1 block text-xs text-muted-foreground">
                     {t.modules.length} modules · {t.hours} h · badge: {t.badge}
                   </span>
-                  <ProgressBar value={t.progress} className="mt-2" tone="mint" />
+                  <ProgressBar value={trailProgress.percentOf(t.id)} className="mt-2" tone="mint" />
                 </span>
                 <ArrowRight className="size-4 shrink-0 text-muted-foreground" />
               </Link>
@@ -248,6 +248,11 @@ function Dashboard() {
             actions={<AiChip label="AI ranked" />}
           />
           <div className="mt-4 space-y-3">
+            {!topGaps.length ? (
+              <p className="rounded-2xl border border-dashed border-border p-4 text-sm text-muted-foreground">
+                No gaps to show yet — record your current levels on the competency page.
+              </p>
+            ) : null}
             {topGaps.map((g) => (
               <div
                 key={g.skill.id}
@@ -278,6 +283,11 @@ function Dashboard() {
             actions={<AiChip label="Personalised" />}
           />
           <div className="mt-4 space-y-3">
+            {!recommended.length ? (
+              <p className="rounded-2xl border border-dashed border-border p-4 text-sm text-muted-foreground">
+                Record your skill levels on the competency page and recommendations will appear here.
+              </p>
+            ) : null}
             {recommended.map((c) => (
               <div key={c.id} className="card-hover rounded-2xl border border-border p-4">
                 <div className="flex items-start justify-between gap-3">
@@ -288,12 +298,12 @@ function Dashboard() {
                     </p>
                   </div>
                   <span className="shrink-0 rounded-full bg-mint/18 px-2.5 py-1 text-[11px] font-bold text-mint-foreground">
-                    {c.match}% match
+                    {c.matchScore}% match
                   </span>
                 </div>
                 <p className="mt-2.5 flex items-start gap-1.5 text-xs leading-relaxed text-muted-foreground">
                   <Sparkles className="mt-0.5 size-3.5 shrink-0 text-grape" />
-                  {c.why}
+                  Closes your recorded gaps in {c.closesGaps.join(", ")}.
                 </p>
               </div>
             ))}

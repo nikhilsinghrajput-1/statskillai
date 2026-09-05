@@ -80,9 +80,9 @@ function TrailsIndex() {
               </div>
 
               <div className="mt-auto pt-5">
-                <ProgressBar value={t.progress} showLabel tone={t.badgeColor} />
+                <ProgressBar value={pct(t.id)} showLabel tone={t.badgeColor} />
                 <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-primary">
-                  {t.progress > 0 ? "Continue trail" : "Start trail"}
+                  {pct(t.id) > 0 ? "Continue trail" : "Start trail"}
                   <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
                 </span>
               </div>
