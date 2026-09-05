@@ -215,3 +215,56 @@ export function useRecordAttempt() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["quiz-attempts", user?.id] }),
   });
 }
+
+export type PriorTraining = {
+  id: string;
+  title: string;
+  provider: string;
+  year: number;
+};
+
+export function usePriorTrainings() {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ["prior-trainings", user?.id],
+    enabled: !!user,
+    queryFn: async (): Promise<PriorTraining[]> => {
+      const { data, error } = await supabase
+        .from("prior_trainings")
+        .select("id, title, provider, year")
+        .eq("user_id", user!.id)
+        .order("year", { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as PriorTraining[];
+    },
+  });
+}
+
+export function useAddPriorTraining() {
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { title: string; provider: string; year: number }) => {
+      const { error } = await supabase.from("prior_trainings").insert({
+        user_id: user!.id,
+        title: input.title,
+        provider: input.provider,
+        year: input.year,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["prior-trainings", user?.id] }),
+  });
+}
+
+export function useRemovePriorTraining() {
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("prior_trainings").delete().eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["prior-trainings", user?.id] }),
+  });
+}
