@@ -53,23 +53,50 @@ export function LevelMeter({ current, required }: { current: number; required: n
   );
 }
 
-export function SkillRow({ skill }: { skill: Skill }) {
+export function SkillRow({
+  skill,
+  onChange,
+  saving,
+}: {
+  skill: Skill;
+  onChange?: (level: number) => void;
+  saving?: boolean;
+}) {
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl px-3 py-3 transition-colors hover:bg-secondary/70">
       <div className="min-w-[210px] flex-1">
         <p className="text-sm font-semibold text-foreground">{skill.name}</p>
-        <p className="mt-0.5 text-xs text-muted-foreground">{skill.evidence}</p>
+        <p className="mt-0.5 text-xs text-muted-foreground">
+          Required for your role: {levelLabels[skill.required]}
+        </p>
       </div>
       <div className="flex items-center gap-3">
         <LevelMeter current={skill.current} required={skill.required} />
-        <span className="w-[92px] text-xs font-medium text-muted-foreground">
-          {levelLabels[skill.current]}
-        </span>
+        {onChange ? (
+          <select
+            value={skill.current}
+            disabled={saving}
+            onChange={(e) => onChange(Number(e.target.value))}
+            aria-label={`Set your level for ${skill.name}`}
+            className="w-[128px] rounded-lg border border-border bg-card px-2 py-1.5 text-xs font-semibold disabled:opacity-60"
+          >
+            {levelLabels.map((l, i) => (
+              <option key={l} value={i}>
+                {i === 0 ? "Not assessed" : l}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <span className="w-[92px] text-xs font-medium text-muted-foreground">
+            {levelLabels[skill.current]}
+          </span>
+        )}
       </div>
       <GapChip skill={skill} />
     </div>
   );
 }
+
 
 export function CompetencyRadar({
   data,
