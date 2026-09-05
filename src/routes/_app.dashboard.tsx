@@ -60,9 +60,15 @@ function Dashboard() {
   const rankPct = rank.pct;
   const toNext = rank.toNext;
   const unitsDone = units.length;
-  const inProgress = courses.find((c) => c.status === "In progress")!;
+  const enrolledIds = new Set(
+    enrollments.filter((e) => e.status === "enrolled").map((e) => e.course_id),
+  );
+  const matched = matchCourses(comp.skills, enrolledIds);
+  const inProgress = matched.find((c) => c.enrolled) ?? null;
   const topGaps = comp.gaps.slice(0, 4);
-  const recommended = courses.filter((c) => c.status === "Recommended").slice(0, 3);
+  const recommended = matched.filter((c) => !c.enrolled && c.matchScore > 0).slice(0, 3);
+  const resumeTrail = trails.find((t) => trailProgress.percentOf(t.id) > 0) ?? trails[0]!;
+
 
   return (
     <div className="mx-auto max-w-7xl space-y-8">
