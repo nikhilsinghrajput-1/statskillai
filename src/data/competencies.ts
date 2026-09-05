@@ -36,55 +36,56 @@ export const domains: Record<
   },
 };
 
-export type Skill = {
+export type SkillDef = {
   id: string;
   name: string;
   domain: DomainKey;
-  current: Level;
   required: Level;
-  trend: number;
-  evidence: string;
 };
 
-export const skills: Skill[] = [
+/** A framework skill combined with the level saved for the signed-in learner. */
+export type Skill = SkillDef & { current: Level };
+
+export const frameworkSkills: SkillDef[] = [
+
   // Statistical
-  { id: "survey-design", name: "Survey Design & Questionnaire Development", domain: "statistical", current: 4, required: 4, trend: 2, evidence: "PLFS instrument revision, 2025" },
-  { id: "sampling", name: "Sampling & Estimation", domain: "statistical", current: 5, required: 4, trend: 1, evidence: "NSSTA advanced sampling, 2024" },
-  { id: "national-accounts", name: "National Accounts Statistics", domain: "statistical", current: 2, required: 3, trend: 0, evidence: "Awareness module only" },
-  { id: "price-stats", name: "Price Statistics (CPI/WPI)", domain: "statistical", current: 3, required: 3, trend: 1, evidence: "CPI weight revision workshop" },
-  { id: "labour-stats", name: "Labour Statistics", domain: "statistical", current: 4, required: 4, trend: 3, evidence: "Current PLFS assignment" },
-  { id: "agri-stats", name: "Agricultural Statistics", domain: "statistical", current: 2, required: 2, trend: 0, evidence: "Crop estimation orientation" },
-  { id: "industrial-stats", name: "Industrial Statistics (ASI/IIP)", domain: "statistical", current: 2, required: 3, trend: 0, evidence: "No recent exposure" },
-  { id: "sdg", name: "SDG Indicator Framework", domain: "statistical", current: 3, required: 4, trend: 1, evidence: "NIF reporting support" },
-  { id: "metadata", name: "Metadata Standards (SDMX, DDI)", domain: "statistical", current: 2, required: 4, trend: 0, evidence: "SDMX not yet applied" },
-  { id: "data-quality", name: "Data Quality Frameworks (NQAF)", domain: "statistical", current: 4, required: 4, trend: 2, evidence: "DQAF audit lead" },
+  { id: "survey-design", name: "Survey Design & Questionnaire Development", domain: "statistical", required: 4 },
+  { id: "sampling", name: "Sampling & Estimation", domain: "statistical", required: 4 },
+  { id: "national-accounts", name: "National Accounts Statistics", domain: "statistical", required: 3 },
+  { id: "price-stats", name: "Price Statistics (CPI/WPI)", domain: "statistical", required: 3 },
+  { id: "labour-stats", name: "Labour Statistics", domain: "statistical", required: 4 },
+  { id: "agri-stats", name: "Agricultural Statistics", domain: "statistical", required: 2 },
+  { id: "industrial-stats", name: "Industrial Statistics (ASI/IIP)", domain: "statistical", required: 3 },
+  { id: "sdg", name: "SDG Indicator Framework", domain: "statistical", required: 4 },
+  { id: "metadata", name: "Metadata Standards (SDMX, DDI)", domain: "statistical", required: 4 },
+  { id: "data-quality", name: "Data Quality Frameworks (NQAF)", domain: "statistical", required: 4 },
 
   // Technical
-  { id: "python", name: "Python for Data Analysis", domain: "technical", current: 3, required: 4, trend: 2, evidence: "iGOT Python foundations, 2023" },
-  { id: "r", name: "R & Statistical Computing", domain: "technical", current: 2, required: 3, trend: 0, evidence: "Basic scripting" },
-  { id: "sql", name: "SQL & Data Management", domain: "technical", current: 3, required: 4, trend: 1, evidence: "Survey data marts" },
-  { id: "stata", name: "Stata / SPSS / SAS", domain: "technical", current: 4, required: 3, trend: 0, evidence: "Legacy estimation pipelines" },
-  { id: "gis", name: "GIS & Geospatial Analysis", domain: "technical", current: 1, required: 3, trend: 0, evidence: "No formal training" },
-  { id: "dataviz", name: "Data Visualization & Storytelling", domain: "technical", current: 3, required: 4, trend: 2, evidence: "Dashboards for PLFS bulletin" },
-  { id: "aiml", name: "AI / Machine Learning", domain: "technical", current: 1, required: 4, trend: 0, evidence: "Critical gap — no exposure" },
-  { id: "cloud", name: "Cloud Computing (MeghRaj / GovCloud)", domain: "technical", current: 1, required: 3, trend: 0, evidence: "Critical gap" },
-  { id: "apis", name: "APIs & Interoperability", domain: "technical", current: 2, required: 4, trend: 1, evidence: "Consumes APIs, does not design" },
-  { id: "open-data", name: "Open Data & Dissemination Platforms", domain: "technical", current: 3, required: 4, trend: 1, evidence: "NDAP publishing" },
+  { id: "python", name: "Python for Data Analysis", domain: "technical", required: 4 },
+  { id: "r", name: "R & Statistical Computing", domain: "technical", required: 3 },
+  { id: "sql", name: "SQL & Data Management", domain: "technical", required: 4 },
+  { id: "stata", name: "Stata / SPSS / SAS", domain: "technical", required: 3 },
+  { id: "gis", name: "GIS & Geospatial Analysis", domain: "technical", required: 3 },
+  { id: "dataviz", name: "Data Visualization & Storytelling", domain: "technical", required: 4 },
+  { id: "aiml", name: "AI / Machine Learning", domain: "technical", required: 4 },
+  { id: "cloud", name: "Cloud Computing (MeghRaj / GovCloud)", domain: "technical", required: 3 },
+  { id: "apis", name: "APIs & Interoperability", domain: "technical", required: 4 },
+  { id: "open-data", name: "Open Data & Dissemination Platforms", domain: "technical", required: 4 },
 
   // Governance
-  { id: "cyber", name: "Cybersecurity Awareness", domain: "governance", current: 3, required: 4, trend: 1, evidence: "CERT-In annual refresher" },
-  { id: "privacy", name: "Data Privacy & DPDP Act", domain: "governance", current: 2, required: 4, trend: 1, evidence: "Gap — DPDP compliance" },
-  { id: "esign", name: "Digital Signatures & e-Office", domain: "governance", current: 4, required: 3, trend: 0, evidence: "Daily use" },
-  { id: "govcloud", name: "Government Cloud Policy", domain: "governance", current: 2, required: 3, trend: 0, evidence: "Policy awareness only" },
-  { id: "dpi", name: "Digital Public Infrastructure", domain: "governance", current: 2, required: 3, trend: 1, evidence: "Conceptual familiarity" },
+  { id: "cyber", name: "Cybersecurity Awareness", domain: "governance", required: 4 },
+  { id: "privacy", name: "Data Privacy & DPDP Act", domain: "governance", required: 4 },
+  { id: "esign", name: "Digital Signatures & e-Office", domain: "governance", required: 3 },
+  { id: "govcloud", name: "Government Cloud Policy", domain: "governance", required: 3 },
+  { id: "dpi", name: "Digital Public Infrastructure", domain: "governance", required: 3 },
 
   // Behavioural
-  { id: "leadership", name: "Leadership & Team Building", domain: "behavioural", current: 3, required: 4, trend: 1, evidence: "Leads a 9-member unit" },
-  { id: "communication", name: "Communication & Report Writing", domain: "behavioural", current: 4, required: 4, trend: 2, evidence: "Authors PLFS bulletin" },
-  { id: "project-mgmt", name: "Project Management", domain: "behavioural", current: 2, required: 4, trend: 0, evidence: "Gap — no PM framework training" },
-  { id: "ethics", name: "Ethics & Confidentiality", domain: "behavioural", current: 4, required: 4, trend: 1, evidence: "NSSTA ethics programme" },
-  { id: "decision", name: "Evidence-based Decision Making", domain: "behavioural", current: 3, required: 4, trend: 1, evidence: "Policy briefs" },
-  { id: "change", name: "Change Management", domain: "behavioural", current: 2, required: 4, trend: 0, evidence: "Gap — digital transition lead role" },
+  { id: "leadership", name: "Leadership & Team Building", domain: "behavioural", required: 4 },
+  { id: "communication", name: "Communication & Report Writing", domain: "behavioural", required: 4 },
+  { id: "project-mgmt", name: "Project Management", domain: "behavioural", required: 4 },
+  { id: "ethics", name: "Ethics & Confidentiality", domain: "behavioural", required: 4 },
+  { id: "decision", name: "Evidence-based Decision Making", domain: "behavioural", required: 4 },
+  { id: "change", name: "Change Management", domain: "behavioural", required: 4 },
 ];
 
 export const gapSeverity = (s: Skill) => {
@@ -95,8 +96,9 @@ export const gapSeverity = (s: Skill) => {
   return { label: "Met", tone: "met" as const, gap: 0 };
 };
 
-export const domainScore = (domain: DomainKey) => {
+export const domainScoreOf = (skills: Skill[], domain: DomainKey) => {
   const list = skills.filter((s) => s.domain === domain);
+  if (!list.length) return { current: 0, required: 0 };
   const cur = list.reduce((a, s) => a + s.current, 0) / list.length;
   const req = list.reduce((a, s) => a + s.required, 0) / list.length;
   return {
@@ -105,16 +107,19 @@ export const domainScore = (domain: DomainKey) => {
   };
 };
 
-export const radarData = (Object.keys(domains) as DomainKey[]).map((k) => ({
-  domain: domains[k].short,
-  Current: domainScore(k).current,
-  Required: domainScore(k).required,
-}));
+export const radarDataOf = (skills: Skill[]) =>
+  (Object.keys(domains) as DomainKey[]).map((k) => ({
+    domain: domains[k].short,
+    Current: domainScoreOf(skills, k).current,
+    Required: domainScoreOf(skills, k).required,
+  }));
 
-export const prioritisedGaps = skills
-  .map((s) => ({ skill: s, ...gapSeverity(s) }))
-  .filter((g) => g.gap > 0)
-  .sort((a, b) => b.gap - a.gap);
+export const prioritisedGapsOf = (skills: Skill[]) =>
+  skills
+    .map((s) => ({ skill: s, ...gapSeverity(s) }))
+    .filter((g) => g.gap > 0)
+    .sort((a, b) => b.gap - a.gap);
+
 
 export const gapReasoning: Record<string, string> = {
   aiml: "Your division is piloting ML-based edit-and-imputation for PLFS. The role profile revised in 2025 requires Practitioner+ in AI/ML for anyone signing off estimation methodology.",

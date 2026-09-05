@@ -4,6 +4,7 @@ import { SectionHeading } from "@/components/brand";
 import { ProgressBar } from "@/components/stat-card";
 import { trails } from "@/data/trails";
 import { cn } from "@/lib/utils";
+import { useTrailProgress } from "@/lib/progress";
 
 export const Route = createFileRoute("/_app/trails/")({
   head: () => ({
@@ -32,6 +33,7 @@ const badgeTone = {
 } as const;
 
 function TrailsIndex() {
+  const { percentOf: pct } = useTrailProgress();
   return (
     <div className="mx-auto max-w-7xl space-y-8">
       <SectionHeading
@@ -80,9 +82,9 @@ function TrailsIndex() {
               </div>
 
               <div className="mt-auto pt-5">
-                <ProgressBar value={t.progress} showLabel tone={t.badgeColor} />
+                <ProgressBar value={pct(t.id)} showLabel tone={t.badgeColor} />
                 <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-primary">
-                  {t.progress > 0 ? "Continue trail" : "Start trail"}
+                  {pct(t.id) > 0 ? "Continue trail" : "Start trail"}
                   <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
                 </span>
               </div>

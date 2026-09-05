@@ -6,8 +6,10 @@ import { AiChip, SectionHeading } from "@/components/brand";
 import { GapChip } from "@/components/competency";
 import { ProgressBar } from "@/components/stat-card";
 import { Button } from "@/components/ui/button";
-import { domains, gapReasoning, prioritisedGaps, skills } from "@/data/competencies";
-import { courses, igotSync, type Course } from "@/data/courses";
+import { domains, gapReasoning } from "@/data/competencies";
+import { courses } from "@/data/courses";
+import { useCompetency } from "@/lib/competency";
+import { matchCourses, type MatchedCourse } from "@/lib/matching";
 
 export const Route = createFileRoute("/_app/recommendations")({
   head: () => ({
@@ -36,16 +38,24 @@ function Recommendations() {
   const [level, setLevel] = useState<(typeof levels)[number]>("All levels");
   const [domain, setDomain] = useState<string>("All domains");
   const [syncing, setSyncing] = useState(false);
+  const comp = useCompetency();
+  const { data: enrollments = [] } = useEnrollments();
+
+  const enrolledIds = useMemo(
+    () => new Set(enrollments.filter((e) => e.status === "enrolled").map((e) => e.course_id)),
+    [enrollments],
+  );
+  const matched = useMemo(() => matchCourses(comp.skills, enrolledIds), [comp.skills, enrolledIds]);
 
   const filtered = useMemo(
     () =>
-      courses
+      matched
         .filter((c) => (provider === "All providers" ? true : c.provider === provider))
         .filter((c) => (level === "All levels" ? true : c.level === level))
-        .filter((c) => (domain === "All domains" ? true : domains[c.domain].short === domain))
-        .sort((a, b) => b.match - a.match),
-    [provider, level, domain],
+        .filter((c) => (domain === "All domains" ? true : domains[c.domain].short === domain)),
+    [matched, provider, level, domain],
   );
+  const sequence = matched.filter((c) => c.matchScore > 0).slice(0, 4);
 
   const sync = () => {
     setSyncing(true);
@@ -68,11 +78,11 @@ function Recommendations() {
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         {[
-          { k: "Catalogue items mapped", v: igotSync.catalogueSize.toLocaleString("en-IN") },
-          { k: "Competencies mapped", v: igotSync.mappedCompetencies },
-          { k: "Active enrolments", v: igotSync.enrolments },
-          { k: "Completions", v: igotSync.completions },
-          { k: "Last sync", v: igotSync.lastSync },
+          { k: "Catalogue items mapped", v: courses.length },
+          { k: "Skills you have recorded", v: `${comp.assessed} / ${comp.total}` },
+          { k: "Open gaps", v: comp.gaps.length },
+          { k: "Your active enrolments", v: enrolledIds.size },
+          { k: "Completed courses", v: enrollments.filter((e) => e.status === "completed").length },
         ].map((s) => (
           <div key={s.k} className="rounded-2xl border border-border bg-card px-4 py-3.5 shadow-card">
             <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{s.k}</p>
@@ -85,7 +95,12 @@ function Recommendations() {
         <div className="rounded-3xl border border-border bg-card p-6 shadow-card">
           <SectionHeading eyebrow="Gap analysis" title="Ranked gaps" actions={<AiChip label="AI ranked" />} />
           <div className="mt-4 max-h-[620px] space-y-3 overflow-y-auto pr-1">
-            {prioritisedGaps.map((g) => (
+            {!comp.gaps.length ? (
+              <p className="rounded-2xl border border-dashed border-border p-4 text-sm text-muted-foreground">
+                Record your current levels on the competency profile page — your ranked gaps will appear here.
+              </p>
+            ) : null}
+            {comp.gaps.map((g) => (
               <div key={g.skill.id} className="rounded-2xl border border-border p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
@@ -135,20 +150,26 @@ function Recommendations() {
           Ordered so prerequisites land first and classroom nominations align with TPAC batch dates.
         </p>
         <ol className="mt-6 grid gap-4 md:grid-cols-4">
-          {["Finish Python for Data Science", "AI & ML for Official Statistics", "Government Cloud Essentials (lab)", "SDMX & DDI — TPAC classroom"].map(
-            (step, i) => (
-              <li key={step} className="relative rounded-2xl bg-navy-foreground/10 p-4">
+          {sequence.map((c, i) => {
+              const step = c.title;
+              return (
+              <li key={c.id} className="relative rounded-2xl bg-navy-foreground/10 p-4">
                 <span className="grid size-8 place-items-center rounded-xl bg-ember-gradient font-display text-sm font-bold text-navy">
                   {i + 1}
                 </span>
                 <p className="mt-3 text-sm font-semibold leading-snug">{step}</p>
-                {i < 3 ? (
+                {i < sequence.length - 1 ? (
                   <ArrowRight className="absolute -right-3 top-1/2 hidden size-5 -translate-y-1/2 text-ember md:block" />
                 ) : null}
               </li>
-            ),
-          )}
+              );
+          })}
         </ol>
+        {!sequence.length ? (
+          <p className="mt-4 text-sm text-navy-foreground/75">
+            Your sequence builds itself once you record a few skill levels.
+          </p>
+        ) : null}
       </section>
     </div>
   );
@@ -187,21 +208,13 @@ function FilterGroup({
   );
 }
 
-const statusTone: Record<Course["status"], string> = {
-  Recommended: "bg-primary/12 text-primary",
-  Enrolled: "bg-ember/20 text-ember-foreground",
-  "In progress": "bg-grape/12 text-grape",
-  Completed: "bg-mint/18 text-mint-foreground",
-};
-
-function CourseCard({ course: c }: { course: Course }) {
+function CourseCard({ course: c }: { course: MatchedCourse }) {
   const { data: enrollments = [] } = useEnrollments();
   const toggle = useToggleEnrollment();
   const row = enrollments.find((e) => e.course_id === c.id);
-  const enrolled = row ? row.status === "enrolled" : c.status !== "Recommended";
-  const closes = c.closes
-    .map((id) => skills.find((s) => s.id === id)?.name)
-    .filter(Boolean) as string[];
+  const enrolled = row ? row.status === "enrolled" : false;
+  const progress = row?.progress ?? 0;
+  const closes = c.closesGaps;
 
   return (
     <article className="card-hover rounded-2xl border border-border bg-card p-5 shadow-card">
@@ -214,22 +227,28 @@ function CourseCard({ course: c }: { course: Course }) {
             <span className="rounded-full bg-secondary px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-secondary-foreground">
               {c.format}
             </span>
-            <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ${statusTone[c.status]}`}>
-              {enrolled && c.status === "Recommended" ? "Enrolled" : c.status}
+            <span
+              className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ${
+                enrolled ? "bg-ember/20 text-ember-foreground" : "bg-primary/12 text-primary"
+              }`}
+            >
+              {enrolled ? "Enrolled" : "Recommended"}
             </span>
           </div>
           <h3 className="mt-2.5 font-display text-lg font-bold leading-snug">{c.title}</h3>
           <p className="mt-1 text-xs text-muted-foreground">{c.publisher}</p>
         </div>
         <div className="text-right">
-          <p className="font-display text-2xl font-bold text-primary">{c.match}%</p>
+          <p className="font-display text-2xl font-bold text-primary">{c.matchScore}%</p>
           <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">match</p>
         </div>
       </div>
 
       <p className="mt-3 flex gap-2 text-xs leading-relaxed text-muted-foreground">
         <Sparkles className="mt-0.5 size-3.5 shrink-0 text-grape" />
-        {c.why}
+        {closes.length
+          ? `Matches your recorded gaps in ${closes.join(", ")}.`
+          : "No open gap of yours maps to this course right now — useful as broader reading."}
       </p>
 
       <div className="mt-3.5 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
@@ -253,7 +272,7 @@ function CourseCard({ course: c }: { course: Course }) {
         </p>
       ) : null}
 
-      {c.progress > 0 && c.progress < 100 ? <ProgressBar value={c.progress} className="mt-3" showLabel /> : null}
+      {progress > 0 && progress < 100 ? <ProgressBar value={progress} className="mt-3" showLabel /> : null}
 
       <div className="mt-4 flex gap-2">
         <Button

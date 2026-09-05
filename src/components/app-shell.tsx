@@ -19,9 +19,9 @@ import {
 import { Logo } from "@/components/brand";
 import { AssistantDock } from "@/components/assistant-dock";
 import { cn } from "@/lib/utils";
-import { officer } from "@/data/profile";
 import { useAuth } from "@/lib/auth";
 import { initials as toInitials, useProfile } from "@/lib/learner";
+import { rankFor } from "@/lib/ranks";
 
 const learnerNav = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -44,9 +44,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const name = profile?.full_name?.trim() || user?.email?.split("@")[0] || "Official";
   const points = profile?.points ?? 0;
   const streak = profile?.streak_days ?? 0;
-  const nextRankAt = 22000;
-  const toNext = Math.max(nextRankAt - points, 0);
-  const rankPct = Math.min(Math.round((points / nextRankAt) * 100), 100);
+  const rank = rankFor(points);
+  const toNext = rank.toNext;
+  const rankPct = rank.pct;
 
   return (
     <div className="min-h-screen bg-background">
@@ -80,8 +80,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Flame className="size-3.5" /> {streak}-day streak
           </div>
           <p className="mt-2 text-xs leading-relaxed text-sidebar-foreground/80">
-            {toNext.toLocaleString("en-IN")} points to{" "}
-            <span className="font-bold text-sidebar-foreground">{officer.nextRank}</span>
+            {rank.next ? (
+              <>
+                {toNext.toLocaleString("en-IN")} points to{" "}
+                <span className="font-bold text-sidebar-foreground">{rank.next}</span>
+              </>
+            ) : (
+              <>
+                You have reached{" "}
+                <span className="font-bold text-sidebar-foreground">{rank.rank}</span>
+              </>
+            )}
           </p>
           <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-sidebar-border">
             <div
@@ -121,7 +130,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
           <div className="ml-auto flex items-center gap-2 sm:gap-3">
             <span className="hidden items-center gap-1.5 rounded-full bg-mint/15 px-3 py-1.5 text-[11px] font-bold text-mint-foreground md:inline-flex">
-              <ShieldCheck className="size-3.5" /> iGOT synced · {officer.igotSyncedAt}
+              <ShieldCheck className="size-3.5" /> {profile?.igot_id ? "iGOT linked" : "iGOT not linked"}
             </span>
             <div className="flex rounded-xl border border-border bg-card p-0.5">
               <Link
