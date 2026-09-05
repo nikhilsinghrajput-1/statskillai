@@ -4,6 +4,7 @@ import { SectionHeading } from "@/components/brand";
 import { ProgressBar } from "@/components/stat-card";
 import { trails } from "@/data/trails";
 import { cn } from "@/lib/utils";
+import { useTrailProgress } from "@/lib/progress";
 
 export const Route = createFileRoute("/_app/trails/")({
   head: () => ({
@@ -32,6 +33,7 @@ const badgeTone = {
 } as const;
 
 function TrailsIndex() {
+  const { percentOf: pct } = useTrailProgress();
   return (
     <div className="mx-auto max-w-7xl space-y-8">
       <SectionHeading
