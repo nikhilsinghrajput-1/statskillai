@@ -16,11 +16,12 @@ import { CompetencyRadar, GapChip } from "@/components/competency";
 import { domains } from "@/data/competencies";
 import { useCompetency } from "@/lib/competency";
 import { rankFor } from "@/lib/ranks";
-import { courses } from "@/data/courses";
 import { trails } from "@/data/trails";
 import { Button } from "@/components/ui/button";
 import { badges } from "@/data/trails";
-import { useEarnedBadges, useProfile, useUnitProgress } from "@/lib/learner";
+import { useEarnedBadges, useEnrollments, useProfile, useUnitProgress } from "@/lib/learner";
+import { matchCourses } from "@/lib/matching";
+import { useTrailProgress } from "@/lib/progress";
 import { useAuth } from "@/lib/auth";
 
 export const Route = createFileRoute("/_app/dashboard")({
@@ -47,6 +48,8 @@ function Dashboard() {
   const { data: profile } = useProfile();
   const { data: earned = [] } = useEarnedBadges();
   const { data: units = [] } = useUnitProgress();
+  const { data: enrollments = [] } = useEnrollments();
+  const trailProgress = useTrailProgress();
   const name = profile?.full_name?.trim() || user?.email?.split("@")[0] || "Official";
   const firstName = name.split(" ")[0];
   const comp = useCompetency();
