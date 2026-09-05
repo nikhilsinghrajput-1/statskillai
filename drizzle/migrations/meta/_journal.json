@@ -8,6 +8,13 @@
       "when": 1788613431521,
       "tag": "0000_phase1_profiles_progress",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1788615148705,
+      "tag": "0001_profile_assignment_and_prior_trainings",
+      "breakpoints": true
     }
   ]
 }

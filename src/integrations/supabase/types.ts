@@ -62,8 +62,36 @@ export type Database = {
         }
         Relationships: []
       }
+      prior_trainings: {
+        Row: {
+          created_at: string
+          id: string
+          provider: string
+          title: string
+          user_id: string
+          year: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          provider?: string
+          title: string
+          user_id: string
+          year?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          provider?: string
+          title?: string
+          user_id?: string
+          year?: number
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
+          assignment: string
           cadre: string
           created_at: string
           department: string
@@ -71,6 +99,7 @@ export type Database = {
           experience_years: number
           full_name: string
           id: string
+          igot_id: string
           job_role: string
           languages: string[]
           learning_hours: number
@@ -80,6 +109,7 @@ export type Database = {
           streak_days: number
         }
         Insert: {
+          assignment?: string
           cadre?: string
           created_at?: string
           department?: string
@@ -87,6 +117,7 @@ export type Database = {
           experience_years?: number
           full_name?: string
           id: string
+          igot_id?: string
           job_role?: string
           languages?: string[]
           learning_hours?: number
@@ -96,6 +127,7 @@ export type Database = {
           streak_days?: number
         }
         Update: {
+          assignment?: string
           cadre?: string
           created_at?: string
           department?: string
@@ -103,6 +135,7 @@ export type Database = {
           experience_years?: number
           full_name?: string
           id?: string
+          igot_id?: string
           job_role?: string
           languages?: string[]
           learning_hours?: number
