@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useEnrollments, useToggleEnrollment } from "@/lib/learner";
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowRight, Clock, RefreshCw, Sparkles, Star, Users } from "lucide-react";
 import { AiChip, SectionHeading } from "@/components/brand";
@@ -194,7 +195,10 @@ const statusTone: Record<Course["status"], string> = {
 };
 
 function CourseCard({ course: c }: { course: Course }) {
-  const [enrolled, setEnrolled] = useState(c.status !== "Recommended");
+  const { data: enrollments = [] } = useEnrollments();
+  const toggle = useToggleEnrollment();
+  const row = enrollments.find((e) => e.course_id === c.id);
+  const enrolled = row ? row.status === "enrolled" : c.status !== "Recommended";
   const closes = c.closes
     .map((id) => skills.find((s) => s.id === id)?.name)
     .filter(Boolean) as string[];
@@ -255,7 +259,8 @@ function CourseCard({ course: c }: { course: Course }) {
         <Button
           className="rounded-xl"
           variant={enrolled ? "secondary" : "default"}
-          onClick={() => setEnrolled((e) => !e)}
+          disabled={toggle.isPending}
+          onClick={() => toggle.mutate({ courseId: c.id, enrolled })}
         >
           {enrolled ? "Enrolled on iGOT" : "Enrol via iGOT"}
         </Button>

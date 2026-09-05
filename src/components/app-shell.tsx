@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   BarChart3,
   Bell,
@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   Menu,
   Route as RouteIcon,
+  LogOut,
   Search,
   ShieldCheck,
   Sparkles,
@@ -19,13 +20,15 @@ import { Logo } from "@/components/brand";
 import { AssistantDock } from "@/components/assistant-dock";
 import { cn } from "@/lib/utils";
 import { officer } from "@/data/profile";
+import { useAuth } from "@/lib/auth";
+import { initials as toInitials, useProfile } from "@/lib/learner";
 
 const learnerNav = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/competency", label: "Competency profile", icon: Target },
   { to: "/recommendations", label: "Skill gaps & paths", icon: Compass },
   { to: "/trails", label: "Trails", icon: RouteIcon },
-  { to: "/assess", label: "Assessment studio", icon: Sparkles },
+  { to: "/studio", label: "Assessment studio", icon: Sparkles },
   { to: "/achievements", label: "Achievements", icon: Trophy },
 ] as const;
 
@@ -35,6 +38,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isAdmin = pathname.startsWith("/admin");
+  const navigate = useNavigate();
+  const { user, signOut } = useAuth();
+  const { data: profile } = useProfile();
+  const name = profile?.full_name?.trim() || user?.email?.split("@")[0] || "Official";
+  const points = profile?.points ?? 0;
+  const streak = profile?.streak_days ?? 0;
+  const nextRankAt = 22000;
+  const toNext = Math.max(nextRankAt - points, 0);
+  const rankPct = Math.min(Math.round((points / nextRankAt) * 100), 100);
 
   return (
     <div className="min-h-screen bg-background">
@@ -65,14 +77,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         <div className="mx-3 mb-4 rounded-2xl bg-sidebar-accent p-4">
           <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-sidebar-primary">
-            <Flame className="size-3.5" /> {officer.streakDays}-day streak
+            <Flame className="size-3.5" /> {streak}-day streak
           </div>
           <p className="mt-2 text-xs leading-relaxed text-sidebar-foreground/80">
-            {officer.pointsToNextRank.toLocaleString("en-IN")} points to{" "}
+            {toNext.toLocaleString("en-IN")} points to{" "}
             <span className="font-bold text-sidebar-foreground">{officer.nextRank}</span>
           </p>
           <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-sidebar-border">
-            <div className="h-full w-[84%] rounded-full bg-ember-gradient" />
+            <div
+              className="h-full rounded-full bg-ember-gradient transition-[width] duration-500"
+              style={{ width: `${rankPct}%` }}
+            />
           </div>
         </div>
       </aside>
@@ -135,9 +150,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Bell className="size-4" />
               <span className="absolute right-1.5 top-1.5 size-2 rounded-full bg-ember" />
             </button>
-            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-navy text-xs font-bold text-navy-foreground">
-              {officer.initials}
+            <span
+              className="grid size-9 shrink-0 place-items-center rounded-xl bg-navy text-xs font-bold text-navy-foreground"
+              title={name}
+            >
+              {toInitials(name)}
             </span>
+            <button
+              className="rounded-xl border border-border bg-card p-2 text-muted-foreground transition-colors hover:text-foreground"
+              aria-label="Sign out"
+              onClick={async () => {
+                await signOut();
+                navigate({ to: "/auth", search: { next: undefined }, replace: true });
+              }}
+            >
+              <LogOut className="size-4" />
+            </button>
           </div>
         </header>
 
