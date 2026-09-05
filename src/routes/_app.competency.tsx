@@ -90,20 +90,7 @@ function CompetencyPage() {
             <CompetencyRadar data={radarData} />
           </div>
 
-          <div className="rounded-3xl border border-grape/25 bg-grape/[0.04] p-6">
-            <div className="flex items-center justify-between gap-3">
-              <h3 className="text-base font-bold">What the AI concluded</h3>
-              <AiChip />
-            </div>
-            <ul className="mt-3 space-y-2.5">
-              {aiGapNarrative.map((n) => (
-                <li key={n} className="flex gap-2.5 text-sm leading-relaxed text-foreground/85">
-                  <Sparkles className="mt-0.5 size-4 shrink-0 text-grape" />
-                  {n}
-                </li>
-              ))}
-            </ul>
-          </div>
+          <GapNarrative />
         </div>
       </section>
 
