@@ -7,6 +7,8 @@ export type Unit = {
   status: "completed" | "current" | "locked";
   body?: string[];
   lab?: string;
+  /** Opens the interactive chart sandbox inside the unit. */
+  sandbox?: "chart";
 };
 
 export type Module = {
@@ -122,6 +124,170 @@ export const trails: Trail[] = [
           { id: "u-10", title: "Scanner data for price statistics", kind: "Video", minutes: 20, points: 350, status: "locked" },
           { id: "u-11", title: "Lab: build a nowcast dashboard", kind: "Virtual Lab", minutes: 40, points: 450, status: "locked" },
           { id: "u-12", title: "Trail assessment", kind: "Quiz", minutes: 15, points: 300, status: "locked" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "data-visualisation",
+    title: "Data Visualisation & Storytelling",
+    tagline:
+      "Turn official statistics into charts and dashboards people actually understand — with a live sandbox to build and critique them.",
+    domainLabel: "Technical",
+    level: "Foundation",
+    hours: 14,
+    points: 2600,
+    learners: 15840,
+    badge: "Dataviz Storyteller",
+    badgeColor: "ember",
+    progress: 0,
+    modules: [
+      {
+        id: "m-viz-1",
+        title: "Grammar of Statistical Graphics",
+        summary: "Choose the right encoding for the question a release must answer.",
+        points: 700,
+        units: [
+          {
+            id: "v-1",
+            title: "What a chart is actually doing",
+            kind: "Reading",
+            minutes: 12,
+            points: 200,
+            status: "current",
+            body: [
+              "Every chart maps data to position, length, angle, area or colour. Human perception ranks those channels: position is read most accurately, then length, then angle and area, with colour hue last.",
+              "That ranking is the whole design rule. A level comparison across states belongs on an axis, not in a pie. A change over time belongs on a line, not in a stack of donuts.",
+              "For official statistics add one more constraint: the chart must survive revision. If a series is revised next quarter, the design should not need to be reinvented.",
+            ],
+          },
+          {
+            id: "v-2",
+            title: "Chart choice for CPI, IIP and PLFS releases",
+            kind: "Video",
+            minutes: 16,
+            points: 250,
+            status: "locked",
+            body: [
+              "Worked review of published bulletin graphics: an inflation line with a policy band, an IIP bar of sectoral contributions, and a PLFS unemployment comparison by state.",
+            ],
+          },
+          {
+            id: "v-3",
+            title: "Sandbox: build your first release chart",
+            kind: "Virtual Lab",
+            minutes: 30,
+            points: 250,
+            status: "locked",
+            sandbox: "chart",
+            lab: "An interactive charting sandbox loads three real-shaped official series. Pick a dataset, switch encodings, adjust the axis and palette, and read the live design critique before you publish.",
+            body: [
+              "Objective: produce a chart that scores at least 80 in the design critique panel using the CPI inflation series.",
+              "Everything you change is live — there is nothing to install and nothing to submit.",
+            ],
+          },
+        ],
+      },
+      {
+        id: "m-viz-2",
+        title: "Honest Axes & Accessible Colour",
+        summary: "Avoid the distortions that get a government chart withdrawn.",
+        points: 800,
+        units: [
+          {
+            id: "v-4",
+            title: "Truncated axes, dual axes and other traps",
+            kind: "Reading",
+            minutes: 14,
+            points: 250,
+            status: "locked",
+            body: [
+              "A bar chart encodes magnitude by length, so its value axis must start at zero. A line chart encodes change by slope, so a truncated axis is acceptable — and often necessary for inflation.",
+              "Dual axes invent a correlation the data never claimed. Prefer two small charts sharing an x-axis, or index both series to a common base.",
+            ],
+          },
+          {
+            id: "v-5",
+            title: "Colour that works for everyone",
+            kind: "Reading",
+            minutes: 12,
+            points: 200,
+            status: "locked",
+            body: [
+              "Roughly one in twelve men has some form of colour vision deficiency. Never encode meaning by red-versus-green alone; pair hue with position, label or texture.",
+              "Use one sequential ramp for magnitude, a diverging ramp only when there is a meaningful midpoint, and a categorical palette of at most six hues.",
+            ],
+          },
+          {
+            id: "v-6",
+            title: "Sandbox: fix a misleading chart",
+            kind: "Virtual Lab",
+            minutes: 25,
+            points: 200,
+            status: "locked",
+            sandbox: "chart",
+            lab: "Open the sandbox with the IIP series, deliberately break the axis and palette, then repair the chart until the critique panel clears every warning.",
+            body: [
+              "Try it: switch to bars, turn off the zero baseline, and watch the critique flag the distortion.",
+            ],
+          },
+          {
+            id: "v-7",
+            title: "Checkpoint quiz: honest charts",
+            kind: "Quiz",
+            minutes: 8,
+            points: 150,
+            status: "locked",
+          },
+        ],
+      },
+      {
+        id: "m-viz-3",
+        title: "Dashboards & Narrative",
+        summary: "Assemble charts into a bulletin story that leads with the finding.",
+        points: 1100,
+        units: [
+          {
+            id: "v-8",
+            title: "Writing the headline before the chart",
+            kind: "Reading",
+            minutes: 13,
+            points: 250,
+            status: "locked",
+            body: [
+              "A release graphic needs a sentence, not a label. \"Retail inflation eased for a third straight month\" tells the reader what to look for; \"CPI, monthly\" does not.",
+              "Annotate the one point that matters — a policy change, a revision, a break in series — directly on the chart rather than in a footnote nobody reads.",
+            ],
+          },
+          {
+            id: "v-9",
+            title: "Dashboard layout for state DES portals",
+            kind: "Video",
+            minutes: 18,
+            points: 300,
+            status: "locked",
+            body: [
+              "Layered layout: headline indicators first, trend second, disaggregation on demand. Mobile-first, since most portal traffic arrives on a phone.",
+            ],
+          },
+          {
+            id: "v-10",
+            title: "Sandbox: publish a bulletin-ready panel",
+            kind: "Virtual Lab",
+            minutes: 35,
+            points: 350,
+            status: "locked",
+            sandbox: "chart",
+            lab: "Use the sandbox to produce a titled, annotated, accessible chart with a source line, then copy the generated design brief into your bulletin draft.",
+          },
+          {
+            id: "v-11",
+            title: "Trail assessment: visualisation",
+            kind: "Quiz",
+            minutes: 12,
+            points: 200,
+            status: "locked",
+          },
         ],
       },
     ],
