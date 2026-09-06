@@ -98,7 +98,9 @@ function CompetencyPage() {
             <Field icon={<BadgeCheck className="size-3.5" />} label="iGOT profile" value={dash(profile?.igot_id)} />
           </dl>
 
+          <ProfileEditor />
           <PriorTrainings />
+
         </div>
 
         <div className="space-y-6">
