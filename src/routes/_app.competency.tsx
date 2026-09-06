@@ -30,6 +30,7 @@ import {
   usePriorTrainings,
   useProfile,
   useRemovePriorTraining,
+  useUpdateProfile,
 } from "@/lib/learner";
 
 export const Route = createFileRoute("/_app/competency")({
@@ -98,7 +99,9 @@ function CompetencyPage() {
             <Field icon={<BadgeCheck className="size-3.5" />} label="iGOT profile" value={dash(profile?.igot_id)} />
           </dl>
 
+          <ProfileEditor />
           <PriorTrainings />
+
         </div>
 
         <div className="space-y-6">
@@ -338,6 +341,84 @@ function Field({
         {label}
       </dt>
       <dd className="mt-1 text-sm font-semibold leading-snug">{value}</dd>
+    </div>
+  );
+}
+
+const editableFields = [
+  { key: "designation", label: "Designation" },
+  { key: "department", label: "Department / division" },
+  { key: "job_role", label: "Job role" },
+  { key: "assignment", label: "Current assignment" },
+  { key: "cadre", label: "Cadre / service" },
+  { key: "station", label: "Station" },
+  { key: "qualification", label: "Qualification" },
+  { key: "igot_id", label: "iGOT Karmayogi ID" },
+] as const;
+
+function ProfileEditor() {
+  const { data: profile } = useProfile();
+  const update = useUpdateProfile();
+  const [open, setOpen] = useState(false);
+  const [form, setForm] = useState<Record<string, string>>({});
+  const [years, setYears] = useState("");
+
+  const start = () => {
+    const next: Record<string, string> = {};
+    for (const f of editableFields) next[f.key] = (profile?.[f.key] as string) ?? "";
+    setForm(next);
+    setYears(String(profile?.experience_years ?? 0));
+    setOpen(true);
+  };
+
+  const save = () =>
+    update.mutate(
+      { ...form, experience_years: Number(years) || 0 } as never,
+      { onSuccess: () => setOpen(false) },
+    );
+
+  if (!open)
+    return (
+      <Button variant="outline" className="mt-5 rounded-xl" onClick={start}>
+        Edit my details
+      </Button>
+    );
+
+  return (
+    <div className="mt-5 rounded-2xl border border-border p-4">
+      <div className="grid gap-3 sm:grid-cols-2">
+        {editableFields.map((f) => (
+          <label key={f.key} className="block">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              {f.label}
+            </span>
+            <input
+              value={form[f.key] ?? ""}
+              onChange={(e) => setForm((s) => ({ ...s, [f.key]: e.target.value }))}
+              className="mt-1 h-9 w-full rounded-xl border border-border bg-card px-3 text-sm outline-none focus:ring-2 focus:ring-ring/40"
+            />
+          </label>
+        ))}
+        <label className="block">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+            Years of experience
+          </span>
+          <input
+            value={years}
+            inputMode="numeric"
+            onChange={(e) => setYears(e.target.value.replace(/[^0-9]/g, ""))}
+            className="mt-1 h-9 w-full rounded-xl border border-border bg-card px-3 text-sm outline-none focus:ring-2 focus:ring-ring/40"
+          />
+        </label>
+      </div>
+      <div className="mt-4 flex gap-2">
+        <Button className="rounded-xl" onClick={save} disabled={update.isPending}>
+          {update.isPending ? "Saving…" : "Save details"}
+        </Button>
+        <Button variant="ghost" className="rounded-xl" onClick={() => setOpen(false)}>
+          Cancel
+        </Button>
+      </div>
     </div>
   );
 }
