@@ -7,6 +7,8 @@ export type Unit = {
   status: "completed" | "current" | "locked";
   body?: string[];
   lab?: string;
+  /** Opens the interactive chart sandbox inside the unit. */
+  sandbox?: "chart";
 };
 
 export type Module = {
