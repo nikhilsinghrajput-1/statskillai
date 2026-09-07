@@ -178,7 +178,7 @@ export const trails: Trail[] = [
             kind: "Virtual Lab",
             minutes: 30,
             points: 250,
-            status: "locked",
+            status: "current",
             sandbox: "chart",
             lab: "An interactive charting sandbox loads three real-shaped official series. Pick a dataset, switch encodings, adjust the axis and palette, and read the live design critique before you publish.",
             body: [
@@ -224,7 +224,7 @@ export const trails: Trail[] = [
             kind: "Virtual Lab",
             minutes: 25,
             points: 200,
-            status: "locked",
+            status: "current",
             sandbox: "chart",
             lab: "Open the sandbox with the IIP series, deliberately break the axis and palette, then repair the chart until the critique panel clears every warning.",
             body: [
@@ -276,7 +276,7 @@ export const trails: Trail[] = [
             kind: "Virtual Lab",
             minutes: 35,
             points: 350,
-            status: "locked",
+            status: "current",
             sandbox: "chart",
             lab: "Use the sandbox to produce a titled, annotated, accessible chart with a source line, then copy the generated design brief into your bulletin draft.",
           },
@@ -405,6 +405,7 @@ export const badges = [
   { id: "b8", name: "Cloud Publisher", domain: "Technical", earned: false, tone: "mint" as const, date: "Not started" },
   { id: "b9", name: "Metadata Architect", domain: "Statistical", earned: false, tone: "grape" as const, date: "12% complete" },
   { id: "b10", name: "Change Champion", domain: "Behavioural", earned: false, tone: "ember" as const, date: "Not started" },
+  { id: "b11", name: "Dataviz Storyteller", domain: "Technical", earned: false, tone: "ember" as const, date: "Not started" },
 ];
 
 export const leaderboard = [

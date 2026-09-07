@@ -21,6 +21,7 @@ import {
 import { AiChip, SectionHeading } from "@/components/brand";
 import { ProgressBar } from "@/components/stat-card";
 import { QuizPlayer } from "@/components/quiz-player";
+import { VizSandbox } from "@/components/viz-sandbox";
 import { Button } from "@/components/ui/button";
 import { trails, type Unit } from "@/data/trails";
 import { generatedQuestions } from "@/data/questions";
@@ -227,6 +228,7 @@ function TrailDetail() {
             />
           ) : (
             <UnitReader
+              key={active.id}
               unit={active}
               completed={doneIds.has(active.id)}
               saving={completeUnit.isPending}
@@ -254,6 +256,7 @@ function UnitReader({
   onStartQuiz: () => void;
 }) {
   const Icon = unitIcon[unit.kind];
+  const [labOpen, setLabOpen] = useState(unit.sandbox === "chart");
   return (
     <article className="rounded-3xl border border-border bg-card p-6 shadow-card sm:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -273,9 +276,25 @@ function UnitReader({
             <FlaskConical className="size-4 text-mint-foreground" /> Virtual lab environment
           </p>
           <p className="mt-2 text-sm leading-relaxed text-foreground/85">{unit.lab}</p>
-          <Button variant="secondary" className="mt-4 rounded-xl">
-            Launch lab sandbox
-          </Button>
+          {unit.sandbox === "chart" ? (
+            <Button
+              variant="secondary"
+              className="mt-4 rounded-xl"
+              onClick={() => setLabOpen((v) => !v)}
+            >
+              {labOpen ? "Close lab sandbox" : "Launch lab sandbox"}
+            </Button>
+          ) : (
+            <Button variant="secondary" className="mt-4 rounded-xl" disabled>
+              Sandbox available on iGOT
+            </Button>
+          )}
+        </div>
+      ) : null}
+
+      {unit.sandbox === "chart" && labOpen ? (
+        <div className="mt-5">
+          <VizSandbox initialDataset={unit.id === "v-6" ? "iip" : "cpi"} />
         </div>
       ) : null}
 
