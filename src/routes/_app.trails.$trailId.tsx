@@ -273,9 +273,25 @@ function UnitReader({
             <FlaskConical className="size-4 text-mint-foreground" /> Virtual lab environment
           </p>
           <p className="mt-2 text-sm leading-relaxed text-foreground/85">{unit.lab}</p>
-          <Button variant="secondary" className="mt-4 rounded-xl">
-            Launch lab sandbox
-          </Button>
+          {unit.sandbox === "chart" ? (
+            <Button
+              variant="secondary"
+              className="mt-4 rounded-xl"
+              onClick={() => setLabOpen((v) => !v)}
+            >
+              {labOpen ? "Close lab sandbox" : "Launch lab sandbox"}
+            </Button>
+          ) : (
+            <Button variant="secondary" className="mt-4 rounded-xl" disabled>
+              Sandbox available on iGOT
+            </Button>
+          )}
+        </div>
+      ) : null}
+
+      {unit.sandbox === "chart" && labOpen ? (
+        <div className="mt-5">
+          <VizSandbox initialDataset={unit.id === "v-6" ? "iip" : "cpi"} />
         </div>
       ) : null}
 
