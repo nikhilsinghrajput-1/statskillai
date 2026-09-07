@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as VizCheckRouteImport } from './routes/viz-check'
 import { Route as AppAchievementsRouteImport } from './routes/_app.achievements'
 import { Route as AppAdminRouteImport } from './routes/_app.admin'
 import { Route as AppCompetencyRouteImport } from './routes/_app.competency'
@@ -33,6 +34,11 @@ const AppRoute = AppRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VizCheckRoute = VizCheckRouteImport.update({
+  id: '/viz-check',
+  path: '/viz-check',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppAchievementsRoute = AppAchievementsRouteImport.update({
@@ -79,6 +85,7 @@ const AppTrailsTrailIdRoute = AppTrailsTrailIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/viz-check': typeof VizCheckRoute
   '/achievements': typeof AppAchievementsRoute
   '/admin': typeof AppAdminRoute
   '/competency': typeof AppCompetencyRoute
@@ -91,6 +98,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/viz-check': typeof VizCheckRoute
   '/achievements': typeof AppAchievementsRoute
   '/admin': typeof AppAdminRoute
   '/competency': typeof AppCompetencyRoute
@@ -105,6 +113,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_app': typeof AppRouteWithChildren
   '/auth': typeof AuthRoute
+  '/viz-check': typeof VizCheckRoute
   '/_app/achievements': typeof AppAchievementsRoute
   '/_app/admin': typeof AppAdminRoute
   '/_app/competency': typeof AppCompetencyRoute
@@ -119,6 +128,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/viz-check'
     | '/achievements'
     | '/admin'
     | '/competency'
@@ -131,6 +141,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/viz-check'
     | '/achievements'
     | '/admin'
     | '/competency'
@@ -144,6 +155,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_app'
     | '/auth'
+    | '/viz-check'
     | '/_app/achievements'
     | '/_app/admin'
     | '/_app/competency'
@@ -158,6 +170,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRouteWithChildren
   AuthRoute: typeof AuthRoute
+  VizCheckRoute: typeof VizCheckRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -181,6 +194,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/viz-check': {
+      id: '/viz-check'
+      path: '/viz-check'
+      fullPath: '/viz-check'
+      preLoaderRoute: typeof VizCheckRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/achievements': {
@@ -270,6 +290,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
   AuthRoute: AuthRoute,
+  VizCheckRoute: VizCheckRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
