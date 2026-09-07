@@ -405,6 +405,7 @@ export const badges = [
   { id: "b8", name: "Cloud Publisher", domain: "Technical", earned: false, tone: "mint" as const, date: "Not started" },
   { id: "b9", name: "Metadata Architect", domain: "Statistical", earned: false, tone: "grape" as const, date: "12% complete" },
   { id: "b10", name: "Change Champion", domain: "Behavioural", earned: false, tone: "ember" as const, date: "Not started" },
+  { id: "b11", name: "Dataviz Storyteller", domain: "Technical", earned: false, tone: "ember" as const, date: "Not started" },
 ];
 
 export const leaderboard = [

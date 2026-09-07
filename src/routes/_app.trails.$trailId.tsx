@@ -228,6 +228,7 @@ function TrailDetail() {
             />
           ) : (
             <UnitReader
+              key={active.id}
               unit={active}
               completed={doneIds.has(active.id)}
               saving={completeUnit.isPending}
