@@ -21,6 +21,7 @@ import {
 import { AiChip, SectionHeading } from "@/components/brand";
 import { ProgressBar } from "@/components/stat-card";
 import { QuizPlayer } from "@/components/quiz-player";
+import { VizSandbox } from "@/components/viz-sandbox";
 import { Button } from "@/components/ui/button";
 import { trails, type Unit } from "@/data/trails";
 import { generatedQuestions } from "@/data/questions";
@@ -254,6 +255,7 @@ function UnitReader({
   onStartQuiz: () => void;
 }) {
   const Icon = unitIcon[unit.kind];
+  const [labOpen, setLabOpen] = useState(unit.sandbox === "chart");
   return (
     <article className="rounded-3xl border border-border bg-card p-6 shadow-card sm:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
